@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLOCK</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/css/block.css?v=1">
+<link rel="stylesheet" href="/assets/css/docs.css?v=1">
+</head>
+<body class="nf">
+<div class="grain" aria-hidden="true"></div>
+<main class="nf-in">
+  <div class="nf-mark" aria-hidden="true"><span class="nf-l"></span><span class="nf-d"></span></div>
+  <p class="lbl mono">404 · this slot is empty</p>
+  <h1>This block never landed.</h1>
+  <p class="nf-p">The page you asked for doesn’t exist. If you were sent a deal link, check that you copied all of it: the signed ticket rides inside the link, so it’s long.</p>
+  <div class="cta cta-c"><a class="btn btn-w" href="/desk">Open the desk</a><a class="btn btn-g" href="/">Home</a></div>
+</main>
+<style>
+.nf{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 16px}
+.nf-in{display:grid;justify-items:center;max-width:620px}
+.nf h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.045em;line-height:1.02;margin:14px 0 16px}
+.nf-p{color:#a3a3aa;font-size:16px;line-height:1.6;margin:0}
+.nf-mark{position:relative;width:150px;height:150px;margin-bottom:28px}
+.nf-l,.nf-d{position:absolute;top:20px;width:80px;height:110px}
+.nf-l{left:15px;background:linear-gradient(180deg,#f2f2f2,#c9c9c9);clip-path:polygon(0 0,100% 0,100% 50%,50% 50%,50% 100%,0 100%);animation:nfl 3.4s cubic-bezier(.7,0,.2,1) infinite}
+.nf-d{left:55px;background:linear-gradient(180deg,#757575,#454545);clip-path:polygon(50% 0,100% 0,100% 100%,0 100%,0 50%,50% 50%);animation:nfd 3.4s cubic-bezier(.7,0,.2,1) infinite}
+@keyframes nfl{0%,100%{transform:translate(-22px,-4px) rotate(-7deg)}46%,62%{transform:translate(-2px,-2px) rotate(0)}}
+@keyframes nfd{0%,100%{transform:translate(22px,4px) rotate(7deg)}46%,62%{transform:translate(2px,2px) rotate(0)}}
+</style>
+</body>
+</html>

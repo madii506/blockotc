@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLOCK</title>
+<meta name="description" content="Block trades for memecoins and stocks on Solana. Two legs, one transaction, both wallets sign. No pool, no slippage, no candle.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BLOCK">
+<meta property="og:description" content="Block trades for memecoins. Settled in one block.">
+<meta property="og:image" content="/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BLOCK">
+<meta name="twitter:description" content="Block trades for memecoins. Settled in one block.">
+<meta name="twitter:image" content="/assets/img/og.png">
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/assets/vendor/three.module.min.js">
+<link rel="stylesheet" href="/assets/css/block.css?v=1">
+<script src="/assets/js/gate.js?v=1"></script>
+</head>
+<body class="home">
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="/" aria-label="BLOCK home"><span class="bm-slot" data-mark="nav"></span><b>BLOCK</b></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#trade">How it works</a><a href="#xray">X-ray</a><a href="#safety">Safety</a><a href="#markets">Markets</a><a href="/docs">Docs</a>
+  </nav>
+  <div class="nav-r">
+    <span class="slotchip mono" title="Latest confirmed Solana slot, read from the RPC"><i></i>SLOT <b data-live="slot">—</b></span>
+    <a class="btn btn-w btn-sm" href="/desk">Open the desk</a>
+    <button class="menu" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+<div class="sheet" id="sheet" hidden>
+  <a href="#trade">How it works</a><a href="#xray">X-ray</a><a href="#nonce">Durable nonces</a><a href="#safety">Safety</a><a href="#cost">Costs</a><a href="#ledger">On chain now</a><a href="#markets">Markets</a><a href="/docs">Docs</a><a href="/desk" class="btn btn-w">Open the desk</a>
+</div>
+
+<aside class="chain" aria-label="Page chain">
+  <ol>
+    <li><a href="#top" data-n="00"><i></i><span>Genesis</span></a></li>
+    <li><a href="#pool" data-n="01"><i></i><span>The pool</span></a></li>
+    <li><a href="#trade" data-n="02"><i></i><span>Two legs</span></a></li>
+    <li><a href="#xray" data-n="03"><i></i><span>X-ray</span></a></li>
+    <li><a href="#nonce" data-n="04"><i></i><span>Nonces</span></a></li>
+    <li><a href="#assets" data-n="05"><i></i><span>Assets</span></a></li>
+    <li><a href="#safety" data-n="06"><i></i><span>Safety</span></a></li>
+    <li><a href="#compare" data-n="07"><i></i><span>Compare</span></a></li>
+    <li><a href="#cost" data-n="08"><i></i><span>Costs</span></a></li>
+    <li><a href="#ledger" data-n="09"><i></i><span>Ledger</span></a></li>
+    <li><a href="#markets" data-n="10"><i></i><span>Markets</span></a></li>
+    <li><a href="#coin" data-n="11"><i></i><span>$BLOCK</span></a></li>
+    <li><a href="#faq" data-n="12"><i></i><span>FAQ</span></a></li>
+  </ol>
+  <div class="chain-fill"></div>
+</aside>
+
+<main>
+<!-- 00 · GENESIS -->
+<section class="hero" id="top" data-block="00">
+  <div class="wall" aria-hidden="true"><div class="wall-in" id="wall"></div></div>
+  <canvas class="hero-gl" id="heroGL" aria-hidden="true"></canvas>
+  <div class="hero-fallback" aria-hidden="true"><span class="bm-slot" data-mark="hero"></span></div>
+  <div class="wrap hero-in">
+    <p class="kick mono" data-split>OTC ON SOLANA · MEMECOINS AND STOCKS</p>
+    <h1 class="h-hero"><span class="ln"><span>Block trades for memecoins.</span></span><span class="ln dim"><span>Settled in one block.</span></span></h1>
+    <p class="lead">Sell a bag straight to one buyer at a price you both sign. Both legs ride in one Solana transaction, so they land together or not at all.</p>
+    <div class="cta">
+      <a class="btn btn-w" href="/desk"><span>Open the desk</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+      <a class="btn btn-g" href="#trade">See a block trade</a>
+    </div>
+    <p class="foot mono">no pool <i>·</i> no slippage <i>·</i> no candle</p>
+  </div>
+  <div class="hero-strip wrap mono" aria-label="Live numbers">
+    <div><span>SOL</span><b data-live="sol">—</b><em data-live="solch"></em></div>
+    <div><span>Latest slot</span><b data-live="slot">—</b></div>
+    <div><span>Ticket slot rent</span><b data-live="rentNonce">—</b></div>
+    <div><span>Desk fee</span><b data-live="fee">—</b></div>
+    <div class="scrollcue"><span>Scroll</span><i></i></div>
+  </div>
+</section>
+
+<!-- 01 · THE POOL IS THE PRICE -->
+<section class="blk" id="pool" data-block="01">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">01</span><span class="bh-t mono">The pool is the price</span><span class="bh-l"><i></i></span><span class="bh-d mono">live · Jupiter best route</span></header>
+    <div class="two">
+      <div>
+        <h2 class="h2" data-words>Your bag is bigger than the pool.</h2>
+        <p class="p">A swap sells into a pool, and the pool reprices with every token you add. A big sell pays twice: once in the fill you get, and again in the red candle everyone else sees, bots first.</p>
+        <p class="liveline" id="liveline" hidden></p>
+      </div>
+      <div class="meter" id="meter">
+        <div class="meter-top">
+          <div class="mt-l"><span class="lbl mono">Sell</span><div class="chips" id="mCoins" role="tablist" aria-label="Coin"></div></div>
+          <div class="mt-r"><span class="lbl mono">Size</span><div class="seg" id="mSizes" role="tablist" aria-label="Size"><button data-s="0">$1K</button><button data-s="1">$10K</button><button data-s="2" class="on">$50K</button><button data-s="3">$250K</button></div></div>
+        </div>
+        <div class="meter-body">
+          <div class="mb-num"><span class="lbl mono">Price impact</span><b class="big" id="mImp">—</b><span class="sub mono" id="mRoute">&nbsp;</span></div>
+          <div class="mb-chart"><svg id="mChart" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"></svg><div class="mb-leg mono"><span class="r">pool sell</span><span class="w">block trade at your price</span></div></div>
+        </div>
+        <div class="meter-foot">
+          <div><span class="lbl mono">You sell</span><b id="mSell">—</b></div>
+          <div><span class="lbl mono">The pool pays</span><b id="mPays">—</b></div>
+          <div><span class="lbl mono">Left on the table</span><b class="down" id="mLoss">—</b></div>
+        </div>
+        <div class="bars" id="mBars" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="two two-b">
+      <div class="pain" id="pain">
+        <div class="pain-h"><span class="lbl mono">Selling $100,000 right now</span><span class="lbl mono dim" id="painAt"></span></div>
+        <ol class="pain-l" id="painList"><li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li></ol>
+      </div>
+      <div class="math">
+        <span class="lbl mono">Why size hurts · x · y = k</span>
+        <p class="p">A constant-product pool keeps the product of its two reserves fixed. Sell <b>Δ</b> tokens into a pool holding <b>x</b> of them and the price drops to <b>(x ÷ (x + Δ))²</b> of where it was. Your average fill drops to <b>x ÷ (x + Δ)</b>.</p>
+        <table class="tbl mono">
+          <thead><tr><th>You sell</th><th>Price after</th><th>Your average fill</th></tr></thead>
+          <tbody><tr><td>1% of the pool</td><td class="down">−1.97%</td><td class="down">−0.99%</td></tr><tr><td>5% of the pool</td><td class="down">−9.30%</td><td class="down">−4.76%</td></tr><tr><td>10% of the pool</td><td class="down">−17.36%</td><td class="down">−9.09%</td></tr><tr><td>25% of the pool</td><td class="down">−36.00%</td><td class="down">−20.00%</td></tr></tbody>
+        </table>
+        <p class="note">Before pool fees. Concentrated pools (CLMM, DLMM) are deeper near the price and thinner past it, and routers split one sell across several pools. The live numbers above already include all of that.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · TWO LEGS, ONE BLOCK -->
+<section class="blk pin" id="trade" data-block="02">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">02</span><span class="bh-t mono">Two legs, one block</span><span class="bh-l"><i></i></span><span class="bh-d mono" id="exAt">example at today’s prices</span></header>
+  </div>
+  <div class="pin-stage" id="pinStage">
+    <div class="wrap pin-grid">
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="tx-frame" id="txFrame"><span class="mono">1 transaction · <b id="exIx">8</b> instructions · <b id="exBytes">695</b> of 1,232 bytes</span></div>
+        <div class="legs">
+          <div class="leg leg-a" id="legA"><div class="leg-h mono"><span>You give</span><span class="sig mono" id="sigA">unsigned</span></div><div class="leg-v"><img src="/assets/logos/BONK.webp" alt="" width="40" height="40"><div><b id="exGive">25,000,000,000 BONK</b><em class="mono" id="exGiveUsd">—</em></div></div></div>
+          <div class="seamline" id="seamline"><i></i></div>
+          <div class="leg leg-b" id="legB"><div class="leg-h mono"><span>They give</span><span class="sig mono" id="sigB">unsigned</span></div><div class="leg-v"><img src="/assets/logos/SOL.webp" alt="" width="40" height="40"><div><b id="exGet">— SOL</b><em class="mono" id="exGetUsd">—</em></div></div></div>
+        </div>
+        <div class="linkchip mono" id="linkChip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>/desk#take=AQAAAAAAAAAAAAAAAAAAAAAAAAAA…</span></div>
+        <div class="settled mono" id="settledTag"><i></i>settled in slot <b data-live="slot">—</b></div>
+        <div class="flat" id="flatChart"><svg viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M0 34 L300 34" stroke="#fff" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/></svg><span class="mono">the chart doesn’t move</span></div>
+      </div>
+      <ol class="steps" id="steps">
+        <li data-i="0"><span class="mono">01</span><div><h3>Agree a price.</h3><p>Anywhere: DMs, a group chat, the board. BLOCK doesn’t need to be in the room, and nobody else sees it coming.</p></div></li>
+        <li data-i="1"><span class="mono">02</span><div><h3>Build the ticket.</h3><p>Pick what you give, what you get and their wallet. BLOCK writes both legs into one transaction made only of Solana’s own programs.</p></div></li>
+        <li data-i="2"><span class="mono">03</span><div><h3>Sign your half.</h3><p>Your wallet signs. The ticket rides on a durable nonce, so your signature stays valid for days, not seconds. On its own it can’t move a thing.</p></div></li>
+        <li data-i="3"><span class="mono">04</span><div><h3>Send the link.</h3><p>The signed ticket travels inside the link itself. They open it and see every leg, both live values and a mainnet simulation before their wallet opens.</p></div></li>
+        <li data-i="4"><span class="mono">05</span><div><h3>They sign. Settled.</h3><p>Their signature completes the transaction. Both legs land in the same slot, or it fails as a whole and nothing moves.</p></div></li>
+      </ol>
+    </div>
+    <div class="pin-prog" aria-hidden="true"><i id="pinProg"></i></div>
+  </div>
+</section>
+
+<!-- 03 · X-RAY -->
+<section class="blk" id="xray" data-block="03">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">03</span><span class="bh-t mono">X-ray of a ticket</span><span class="bh-l"><i></i></span><span class="bh-d mono">built by the live engine</span></header>
+    <div class="xr-top">
+      <div>
+        <h2 class="h2" data-words>Everything a ticket does, in order.</h2>
+        <p class="p">No BLOCK smart contract, no escrow account, no desk key. A ticket is made of Solana’s own programs, and the list below is generated by the same code that builds yours.</p>
+      </div>
+      <div class="seg seg-pairs" id="xPairs" role="tablist" aria-label="Pair"></div>
+    </div>
+    <div class="xr">
+      <ol class="bricks" id="bricks"></ol>
+      <div class="xr-side">
+        <div class="xr-stat"><span class="lbl mono">Transaction size</span><b><span id="xBytes">—</span><em> / 1,232 bytes</em></b><div class="meterbar"><i id="xBytesBar"></i></div></div>
+        <div class="xr-grid">
+          <div><span class="lbl mono">Signatures</span><b id="xSigs">2</b></div>
+          <div><span class="lbl mono">Accounts</span><b id="xAccts">—</b></div>
+          <div><span class="lbl mono">Programs</span><b id="xProgs">—</b></div>
+          <div><span class="lbl mono">BLOCK programs</span><b>0</b></div>
+        </div>
+        <p class="note">The 1,232-byte cap is Solana’s packet limit for one transaction. Both legs, the nonce, the fee and the receipt all fit in one, which is the whole trick: one transaction is atomic.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · DURABLE NONCES -->
+<section class="blk" id="nonce" data-block="04">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">04</span><span class="bh-t mono">A ticket that waits</span><span class="bh-l"><i></i></span><span class="bh-d mono">durable nonce</span></header>
+    <div class="two">
+      <div>
+        <h2 class="h2" data-words>Your signature doesn’t expire in a minute.</h2>
+        <p class="p">A normal Solana transaction carries a recent blockhash and dies about 150 blocks later, roughly a minute. Fine for a swap, useless for a deal that waits for someone to wake up. A BLOCK ticket uses a <b>durable nonce</b> instead: a value stored in a small account you own, which only changes when you use it.</p>
+        <ul class="facts">
+          <li><b>8 ticket slots</b> per wallet, at addresses derived from your wallet with the seeds <code>block-0</code> … <code>block-7</code>.</li>
+          <li><b>Opening a slot</b> costs <span data-live="rentNonce">—</span> in rent, and you get it back when you close the slot.</li>
+          <li><b>Settling</b> a ticket advances its nonce, so one signature can only ever land once.</li>
+          <li><b>Cancelling</b> is the same move without the trade: one tiny transaction, and the old signature can never land.</li>
+        </ul>
+      </div>
+      <div class="timers">
+        <div class="timer" id="tmBh">
+          <div class="tm-h mono"><span>Normal signature</span><span class="tm-s" id="tmBhS">valid</span></div>
+          <div class="tm-bar"><i></i></div>
+          <div class="tm-f mono"><span>signed at slot <b id="tmBhFrom">—</b></span><span>dies after <b id="tmBhTo">—</b></span></div>
+        </div>
+        <div class="timer ok" id="tmNo">
+          <div class="tm-h mono"><span>BLOCK ticket</span><span class="tm-s">valid until used or cancelled</span></div>
+          <div class="tm-bar"><i></i></div>
+          <div class="tm-f mono"><span>stored in your slot <b>block-0</b></span><span>no expiry</span></div>
+        </div>
+        <div class="slots" id="slots" aria-label="Eight ticket slots">
+          <div class="slot"><span class="mono">block-0</span></div><div class="slot"><span class="mono">block-1</span></div><div class="slot"><span class="mono">block-2</span></div><div class="slot"><span class="mono">block-3</span></div>
+          <div class="slot"><span class="mono">block-4</span></div><div class="slot"><span class="mono">block-5</span></div><div class="slot"><span class="mono">block-6</span></div><div class="slot"><span class="mono">block-7</span></div>
+        </div>
+        <div class="slots-l mono"><span><i class="k0"></i>empty</span><span><i class="k1"></i>ready</span><span><i class="k2"></i>holding a ticket</span><span><i class="k3"></i>settled, nonce moved</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · ASSETS -->
+<section class="blk" id="assets" data-block="05">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">05</span><span class="bh-t mono">Anything with a mint</span><span class="bh-l"><i></i></span><span class="bh-d mono">SPL · Token-2022 · SOL</span></header>
+    <h2 class="h2 h2-c" data-words>Memecoins, stocks and cash in one desk.</h2>
+    <p class="p p-c">Any SPL or Token-2022 token can be a leg: a pump.fun coin, a Raydium or Meteora memecoin, SOL, USDC, or a tokenized stock. Trade a bag for a stock without touching either pool.</p>
+  </div>
+  <div class="lanes" id="lanes">
+    <div class="lane" data-lane="memes"><div class="lane-t"></div></div>
+    <div class="lane rev" data-lane="stocks"><div class="lane-t"></div></div>
+    <div class="lane" data-lane="cash"><div class="lane-t"></div></div>
+  </div>
+  <div class="wrap">
+    <div class="three">
+      <div class="card">
+        <span class="lbl mono">Memecoins</span><h3>Any coin, any launchpad.</h3>
+        <p>pump.fun, PumpSwap, Raydium, Meteora, bonk.fun: if it’s a token mint on Solana, it can be a leg. Classic SPL tokens and Token-2022 tokens both work.</p>
+      </div>
+      <div class="card">
+        <span class="lbl mono">Stocks</span><h3>68 xStocks, from SPYx to NVDAx.</h3>
+        <p id="stockNote">xStocks are Token-2022 tokens issued by Backed. Their mints carry a permanent delegate, a freeze authority, a pause switch and a scaled balance multiplier for corporate actions. BLOCK reads all of that from the mint and shows it before you sign.</p>
+      </div>
+      <div class="card">
+        <span class="lbl mono">Cash</span><h3>SOL, USDC, USDT.</h3>
+        <p>Sell a bag for SOL or dollars at a fixed price. A SOL leg is a plain System transfer; a dollar leg is a TransferChecked of the stablecoin.</p>
+      </div>
+    </div>
+    <div class="swapcard" id="swapcard">
+      <span class="lbl mono">A stock for a bag, one transaction</span>
+      <div class="sc-row"><div class="sc-leg"><img src="/assets/logos/MOODENG.webp" alt="" width="34" height="34"><div><b>420,000 MOODENG</b><em class="mono" data-ex="mood">—</em></div></div><span class="sc-x mono">⇄</span><div class="sc-leg"><img src="/assets/logos/TSLAX.webp" alt="" width="34" height="34"><div><b>30 TSLAx</b><em class="mono" data-ex="tsla">—</em></div></div></div>
+      <p class="note">Example at live prices. Neither pool moves: the MOODENG never touches a MOODENG pool and the TSLAx never touches a TSLAx pool.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · SAFETY -->
+<section class="blk" id="safety" data-block="06">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">06</span><span class="bh-t mono">Before anyone signs</span><span class="bh-l"><i></i></span><span class="bh-d mono">read from the bytes</span></header>
+    <div class="two">
+      <div>
+        <h2 class="h2" data-words>The review is the product.</h2>
+        <p class="p">The other side sees what the transaction does, read back from its own bytes, before their wallet even opens. Nothing on the review page comes from what the starter typed.</p>
+        <ol class="checks" id="checks">
+          <li><b>Exactly two legs,</b> one sent by each wallet.</li>
+          <li><b>Each leg lands in the other wallet’s own token account,</b> derived on the spot from wallet and mint.</li>
+          <li><b>Only Solana’s own programs:</b> System, Token, Token-2022, Associated Token, Memo, Compute Budget. Anything else is refused.</li>
+          <li><b>The first instruction advances a nonce</b> that belongs to the starter’s own ticket slots.</li>
+          <li><b>The starter’s signature is verified</b> against the exact message, byte for byte.</li>
+          <li><b>The nonce is still current,</b> so the ticket hasn’t been cancelled or used.</li>
+          <li><b>A full mainnet simulation,</b> with its result and the compute it uses.</li>
+          <li><b>Both wallets still hold their legs.</b></li>
+          <li><b>Live dollar value of each leg</b> and how far the deal sits from market.</li>
+          <li><b>Token rules read from each mint,</b> on the right.</li>
+        </ol>
+      </div>
+      <div class="rules">
+        <div class="rule-g">
+          <span class="lbl mono">Refused</span>
+          <ul>
+            <li><b>Transfer fee</b><span>the other side would receive less than they signed for</span></li>
+            <li><b>Active transfer hook</b><span>outside code would run on every transfer</span></li>
+            <li><b>Non-transferable</b><span>it can’t move wallet to wallet at all</span></li>
+            <li><b>Transfers paused</b><span>the issuer has switched transfers off</span></li>
+            <li><b>Default frozen</b><span>new holders start frozen by the issuer</span></li>
+          </ul>
+        </div>
+        <div class="rule-g warn">
+          <span class="lbl mono">Shown before you sign</span>
+          <ul>
+            <li><b>Permanent delegate</b><span>the issuer can move or burn tokens in any account</span></li>
+            <li><b>Freeze authority</b><span>the issuer can freeze token accounts</span></li>
+            <li><b>Pause switch</b><span>a pause would stop an open ticket from settling</span></li>
+            <li><b>Empty hook slot</b><span>a hook switched on later makes the ticket fail, not misfire</span></li>
+            <li><b>Live mint authority</b><span>the supply can still grow</span></li>
+            <li><b>Scaled balances</b><span>you sign raw units; a multiplier turns them into shares</span></li>
+          </ul>
+        </div>
+        <div class="probe" id="probe">
+          <span class="lbl mono">Read live from three mints</span>
+          <div class="probe-r" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"><img src="/assets/logos/BONK.webp" alt="" width="28" height="28"><b>BONK</b><span class="mono">—</span></div>
+          <div class="probe-r" data-mint="pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn"><img src="/assets/logos/PUMP.webp" alt="" width="28" height="28"><b>PUMP</b><span class="mono">—</span></div>
+          <div class="probe-r" data-mint="Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh"><img src="/assets/logos/NVDAX.webp" alt="" width="28" height="28"><b>NVDAx</b><span class="mono">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · COMPARE -->
+<section class="blk" id="compare" data-block="07">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">07</span><span class="bh-t mono">Four ways to move a bag</span><span class="bh-l"><i></i></span><span class="bh-d mono">who do you trust</span></header>
+    <h2 class="h2" data-words>Every other way makes you trust something.</h2>
+    <div class="cmp-wrap">
+      <table class="cmp" id="cmp">
+        <thead><tr><th></th><th>Sell into the pool</th><th>Deal in DMs</th><th>Escrow bot</th><th>Delegate + co-signer</th><th class="us">BLOCK</th></tr></thead>
+        <tbody>
+          <tr><th>Price you get</th><td>Whatever the pool pays after impact</td><td>Agreed</td><td>Agreed</td><td>Agreed</td><td class="us">Agreed, and signed</td></tr>
+          <tr><th>Moves the chart</th><td class="bad">A red candle everyone sees</td><td>No</td><td>No</td><td>No</td><td class="us">No</td></tr>
+          <tr><th>Who can run off</th><td>Nobody</td><td class="bad">Whoever gets paid first</td><td class="bad">The bot’s operator</td><td class="bad">The settlement key, with what you approved</td><td class="us">Nobody: both legs or none</td></tr>
+          <tr><th>Who holds the tokens</th><td>You</td><td class="bad">Them, once you send</td><td class="bad">The bot</td><td>You, but a delegate can move them</td><td class="us">You, until the same transaction moves both</td></tr>
+          <tr><th>Code you trust</th><td>The pool programs</td><td>A stranger</td><td class="bad">The operator’s server and keys</td><td>Their program and key</td><td class="us">Solana’s own programs</td></tr>
+          <tr><th>Steps</th><td>One swap</td><td>Two separate transfers</td><td>Deposit, then release</td><td>Approve, then settle</td><td class="us">One transaction</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · COSTS -->
+<section class="blk" id="cost" data-block="08">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">08</span><span class="bh-t mono">What it costs</span><span class="bh-l"><i></i></span><span class="bh-d mono" id="costAt">live</span></header>
+    <div class="two">
+      <div>
+        <h2 class="h2" data-words>A fee you can see, instead of an impact you can’t.</h2>
+        <p class="p">The wallet that starts a ticket pays everything on it. The other side only signs. Slide the size and pick a coin to compare it with selling the same bag into the pool, quoted live.</p>
+        <div class="calc">
+          <label class="lbl mono" for="cSize">Trade size</label>
+          <div class="calc-v"><b id="cSizeV">$50,000</b></div>
+          <input type="range" id="cSize" min="0" max="100" step="0.1" value="56.6" aria-label="Trade size">
+          <div class="chips chips-s" id="cCoins"></div>
+        </div>
+      </div>
+      <div class="bill" id="bill">
+        <div class="bill-col"><span class="lbl mono">Block trade</span>
+          <ul>
+            <li><span>Desk fee <em id="bFeeRate">—</em></span><b id="bFee">—</b></li>
+            <li><span>Network, 2 signatures</span><b id="bNet">—</b></li>
+            <li><span>Priority fee</span><b id="bPrio">—</b></li>
+            <li><span>Their token account, if new</span><b id="bAta">—</b></li>
+            <li class="sum"><span>Total</span><b id="bTotal">—</b></li>
+          </ul>
+          <p class="note">Plus <span data-live="rentNonce">—</span> once to open a ticket slot, which you get back.</p>
+        </div>
+        <div class="bill-col pool"><span class="lbl mono">Pool sell</span>
+          <ul>
+            <li><span>Price impact</span><b id="pImp">—</b></li>
+            <li><span>Left on the table</span><b id="pLoss">—</b></li>
+            <li><span>Route</span><b id="pRoute" class="mono">—</b></li>
+            <li class="sum"><span>Total</span><b id="pTotal">—</b></li>
+          </ul>
+          <p class="note" id="pNote">Quote from Jupiter’s best route, refreshed as you slide.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · LEDGER -->
+<section class="blk" id="ledger" data-block="09">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">09</span><span class="bh-t mono">On chain now</span><span class="bh-l"><i></i></span><span class="bh-d mono">no database in the loop</span></header>
+    <h2 class="h2" data-words>The ledger is the chain.</h2>
+    <p class="p">Every settled block trade sends 0 SOL to one public address: <a class="addr mono" id="tagLink" href="#" target="_blank" rel="noopener">—</a>. That address’s history is the full list of BLOCK trades, read straight from Solana.</p>
+    <div class="tiles">
+      <div class="tile"><span class="lbl mono">Block trades settled</span><b data-live="trades">—</b></div>
+      <div class="tile"><span class="lbl mono">Volume settled</span><b data-live="volume">—</b></div>
+      <div class="tile"><span class="lbl mono">Open offers on the board</span><b data-live="offers">—</b></div>
+      <div class="tile"><span class="lbl mono">Latest slot</span><b data-live="slot">—</b></div>
+    </div>
+    <div class="feeds">
+      <div class="feed">
+        <div class="feed-h"><span class="lbl mono">Settled block trades</span><a class="lbl mono" href="#" id="tagLink2" target="_blank" rel="noopener">open on Solscan ↗</a></div>
+        <ol class="feed-l" id="settledList"><li class="empty">Reading the chain…</li></ol>
+      </div>
+      <div class="feed">
+        <div class="feed-h"><span class="lbl mono">Big sells into pools, recent</span><span class="lbl mono dim">GeckoTerminal · trending pools</span></div>
+        <ol class="feed-l" id="dumpList"><li class="empty">Reading recent trades…</li></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · MARKETS -->
+<section class="blk" id="markets" data-block="10">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">10</span><span class="bh-t mono">Markets</span><span class="bh-l"><i></i></span><span class="bh-d mono" id="mkAt">Jupiter prices</span></header>
+    <div class="mk-top">
+      <h2 class="h2" data-words>Pick a leg.</h2>
+      <div class="seg" id="mkTabs" role="tablist" aria-label="Market"><button data-t="memes" class="on">Memecoins</button><button data-t="stocks">Stocks</button><button data-t="trending">Trending</button><button data-t="cash">Cash</button></div>
+    </div>
+    <div class="mk-wrap"><table class="mk" id="mk"><thead><tr><th>Token</th><th>Price</th><th>24h</th><th class="hm">Liquidity</th><th class="hm">Holders</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Trending is GeckoTerminal’s trending Solana pools right now. Fresh coins can be thin, so check the review before you sign.</p>
+  </div>
+</section>
+
+<!-- 11 · $BLOCK -->
+<section class="blk" id="coin" data-block="11">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">11</span><span class="bh-t mono">$BLOCK</span><span class="bh-l"><i></i></span><span class="bh-d mono">the desk’s coin</span></header>
+    <div class="coin">
+      <div class="coin-mark"><span class="bm-slot" data-mark="coin"></span></div>
+      <div class="coin-t">
+        <h2 class="h2">$BLOCK</h2>
+        <p class="p">The desk works without it: no token is needed to make or take a ticket. The coin is for the people who want to own a piece of the idea.</p>
+        <div class="ca" id="ca"><span class="lbl mono">Contract address</span><b class="mono" id="caText">Appears here and in the pinned post on X at the same moment.</b><button class="btn btn-g btn-sm" id="caCopy" hidden>Copy</button></div>
+        <p class="note">Anyone posting an address before that is not us. BLOCK will never DM you first, and never asks for a seed phrase.</p>
+        <div class="cta cta-l"><a class="btn btn-g" id="xLink" href="https://x.com" target="_blank" rel="noopener">BLOCK on X</a><a class="btn btn-g" id="buyLink" href="#" hidden target="_blank" rel="noopener">Buy</a><a class="btn btn-g" id="chartLink" href="#" hidden target="_blank" rel="noopener">Chart</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · FAQ -->
+<section class="blk" id="faq" data-block="12">
+  <div class="wrap">
+    <header class="bh"><span class="bh-n mono">12</span><span class="bh-t mono">Questions</span><span class="bh-l"><i></i></span><span class="bh-d mono">plain answers</span></header>
+    <div class="faq">
+      <details><summary>Does BLOCK ever hold my tokens?</summary><p>No. Your tokens stay in your wallet until the one transaction moves both legs. There’s no escrow account, no BLOCK program and no desk key that could move anything.</p></details>
+      <details><summary>What if the other side never signs?</summary><p>Nothing happens. Your half-signed ticket can’t move anything on its own, because the transaction needs both signatures. Cancel it whenever you like and the signature is dead for good.</p></details>
+      <details><summary>Can anyone change my ticket after I sign?</summary><p>No. Changing a single byte breaks your signature, and the network rejects it. The review page checks your signature against the exact message before anyone else signs.</p></details>
+      <details><summary>What if the price moves after I sign?</summary><p>The ticket settles at the amounts you signed, whatever the market does. If the deal no longer suits you, cancel it before they sign.</p></details>
+      <details><summary>How long does a ticket stay valid?</summary><p>Until it settles or you cancel it. A durable nonce doesn’t expire with time; it only changes when it’s used.</p></details>
+      <details><summary>Who pays the fees?</summary><p>The wallet that starts the ticket: the network fee for both signatures (0.00001 SOL), a priority fee (0.00001 SOL), the desk fee when it’s on, and rent for any token account the other side doesn’t have yet. The other side pays nothing.</p></details>
+      <details><summary>Which wallets work?</summary><p>Any Solana wallet that signs through Wallet Standard, such as Phantom, Solflare and Backpack. On a phone, open the desk or the link inside your wallet’s browser.</p></details>
+      <details><summary>Why was my token refused?</summary><p>Its mint has a rule that would make a block trade unsafe or impossible, like a transfer fee or an active transfer hook. The desk names the rule.</p></details>
+      <details><summary>Can I trade tokenized stocks?</summary><p>Yes. xStocks are Token-2022 tokens on Solana and work as either leg. Their issuer limits who may hold them, including US persons, so check the issuer’s terms for where you live.</p></details>
+      <details><summary>Is there a minimum or a maximum?</summary><p>No minimum beyond Solana’s own limits. The desk fee has a floor of 0.0005 SOL and a cap of 5 SOL, so very large trades pay a smaller share.</p></details>
+      <details><summary>Where is my receipt?</summary><p>On Solscan. The transaction shows both legs, both signatures and the block: memo, and the desk links straight to it.</p></details>
+      <details><summary>Do I need an account?</summary><p>No. Connect a wallet, sign, and send a link. The public board is optional.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSE -->
+<section class="close" id="close">
+  <div class="wrap close-in">
+    <span class="bm-slot close-mark" data-mark="close"></span>
+    <h2 class="h-close"><span>Name a price.</span><span class="dim">Settle it in one block.</span></h2>
+    <div class="cta cta-c"><a class="btn btn-w" href="/desk">Open the desk</a><a class="btn btn-g" href="/docs">Read the docs</a></div>
+    <p class="foot mono">no pool <i>·</i> no slippage <i>·</i> no candle</p>
+  </div>
+</section>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/assets/vendor/lenis.min.js"></script>
+<script src="/assets/vendor/gsap.min.js"></script>
+<script src="/assets/vendor/ScrollTrigger.min.js"></script>
+<script src="/assets/js/config.js?v=1"></script>
+<script src="/assets/js/core.js?v=1"></script>
+<script src="/assets/js/home.js?v=1"></script>
+<script type="module" src="/assets/js/hero.js?v=1"></script>
+</body>
+</html>

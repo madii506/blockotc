@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLOCK</title>
+<meta name="description" content="BLOCK docs: how a block trade works, what is inside a ticket, durable nonces, token rules, fees, the board and the API.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BLOCK docs">
+<meta property="og:description" content="How a block trade works, end to end.">
+<meta property="og:image" content="/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/assets/img/og.png">
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/block.css?v=1">
+<link rel="stylesheet" href="/assets/css/docs.css?v=1">
+<script src="/assets/js/gate.js?v=1"></script>
+</head>
+<body class="docsp">
+<div class="grain" aria-hidden="true"></div>
+<header class="nav scrolled" id="nav">
+  <a class="brand" href="/" aria-label="BLOCK home"><span class="bm-slot" data-mark="nav"></span><b>BLOCK</b></a>
+  <nav class="links" aria-label="Pages"><a href="/">Home</a><a href="/#trade">How it works</a><a href="/desk">Desk</a><a href="/docs" class="on">Docs</a></nav>
+  <div class="nav-r"><span class="slotchip mono"><i></i>SLOT <b data-live="slot">—</b></span><a class="btn btn-w btn-sm" href="/desk">Open the desk</a><button class="menu" aria-label="Menu" aria-expanded="false"><span></span><span></span></button></div>
+</header>
+<div class="sheet" id="sheet" hidden><a href="/">Home</a><a href="/desk">Desk</a><a href="#api">API</a></div>
+
+<div class="docs">
+  <aside class="toc" id="toc">
+    <span class="lbl mono">Docs</span>
+    <a href="#overview">Overview</a><a href="#flow">A block trade, step by step</a><a href="#links">Deal links</a><a href="#tx">Inside the transaction</a><a href="#nonces">Durable nonces and slots</a><a href="#review">The review</a><a href="#tokens">Token rules</a><a href="#stocks">Tokenized stocks</a><a href="#fees">Fees and rent</a><a href="#board">The board</a><a href="#status">Status and receipts</a><a href="#tools">Tools and data</a><a href="#trust">What you trust</a><a href="#api">API</a><a href="#glossary">Glossary</a>
+  </aside>
+
+  <article class="doc">
+    <header class="doc-h"><span class="lbl mono">Documentation</span><h1>How BLOCK works</h1><p class="lede">BLOCK is an over-the-counter desk for Solana tokens: memecoins, tokenized stocks and cash. Two wallets trade directly in one transaction that holds both legs. Nothing touches a pool, nothing waits in escrow, and neither leg can move without the other.</p></header>
+
+    <section id="overview"><h2>Overview</h2>
+      <p>Selling size into an automated market maker moves the price against you. The pool reprices with every token you add, the chart prints a red candle, and everyone watching reacts. A block trade avoids the pool entirely: you agree a price with one buyer and settle with them directly.</p>
+      <p>The hard part of a direct trade is trust: whoever sends first can be left with nothing. BLOCK removes that step by putting both transfers in a single Solana transaction. A Solana transaction is atomic: every instruction in it succeeds, or the whole thing fails and no state changes. If either side can’t pay, nothing moves.</p>
+      <div class="callout"><b>In one line.</b> You sign a transaction that sends your tokens and receives theirs. It needs their signature too, so it can’t do anything until they sign, and when they sign, both legs land in the same slot.</div>
+      <ul class="kv mono"><li><span>Network</span><b>Solana mainnet</b></li><li><span>BLOCK smart contracts</span><b>none</b></li><li><span>Programs used</span><b>System, Token, Token-2022, Associated Token, Memo, Compute Budget</b></li><li><span>Custody</span><b>none: tokens stay in your wallet until settlement</b></li><li><span>Desk fee right now</span><b data-live="fee">—</b></li></ul>
+    </section>
+
+    <section id="flow"><h2>A block trade, step by step</h2>
+      <ol class="steps-d">
+        <li><b>Agree a price.</b> Anywhere: a DM, a group chat, or the BLOCK board. The desk doesn’t need to see the negotiation.</li>
+        <li><b>Build the ticket.</b> On the desk, the starter picks what they give, what they get, and the other wallet. The server builds one transaction with both legs and returns it unsigned.</li>
+        <li><b>Open a ticket slot, first time only.</b> If the starter has no free slot, the desk first builds a small transaction that creates one (a durable nonce account). It costs <span data-live="rentNonce">—</span> in rent, which comes back when the slot is closed.</li>
+        <li><b>Sign your half.</b> The starter’s wallet signs the trade. That signature alone can’t move anything: the transaction also needs the other wallet’s signature to be valid.</li>
+        <li><b>Send the link.</b> The signed transaction is encoded into the link. The other side opens it and sees the review: both legs, live values, every check and a mainnet simulation.</li>
+        <li><b>They sign. Settled.</b> Their wallet adds the second signature and BLOCK relays the complete transaction to the network. Both legs land in one slot, or the transaction fails and nothing changes.</li>
+      </ol>
+      <p>The starter can cancel at any point before step 6. Cancelling advances the ticket’s nonce, which permanently invalidates the signature in the link.</p>
+    </section>
+
+    <section id="links"><h2>Deal links</h2>
+      <p>A deal link looks like <code>/desk#take=AQAAAA…</code>. Everything after <code>#take=</code> is the partially signed transaction in URL-safe base64. It is usually 900 to 1,200 characters long, because a whole Solana transaction rides inside it.</p>
+      <ul class="dots">
+        <li><b>Nothing is stored.</b> The part after <code>#</code> is a URL fragment, which browsers don’t send to servers. The desk reads it in your browser and posts it to the review endpoint only to check it.</li>
+        <li><b>Anyone with the link can read the deal.</b> They can see the wallets, the tokens and the amounts, exactly like anyone can read a settled transaction on Solscan. Send it privately if that matters to you.</li>
+        <li><b>Only the named wallet can settle it.</b> The transaction requires that wallet’s signature. A stranger signing it produces an invalid transaction.</li>
+        <li><b>It can’t be edited.</b> Changing any byte breaks the starter’s signature. The review verifies that signature against the exact message before showing anything.</li>
+        <li><b>Short links</b> (<code>/desk#t=&lt;id&gt;</code>) exist when the board’s storage is on: the ticket is stored as it was signed, and it appears in the other wallet’s inbox.</li>
+      </ul>
+    </section>
+
+    <section id="tx"><h2>Inside the transaction</h2>
+      <p>Every ticket is a legacy Solana transaction with these instructions, in this order. The x-ray on the home page builds a real sample through the same code.</p>
+      <div class="tblw"><table class="dt">
+        <thead><tr><th>#</th><th>Program</th><th>Instruction</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>System</td><td class="mono">AdvanceNonceAccount</td><td>Uses the starter’s durable nonce. It must be first; it’s what keeps the signature valid until settlement, and it guarantees the signature lands at most once.</td></tr>
+          <tr><td>2</td><td>Compute Budget</td><td class="mono">SetComputeUnitLimit</td><td>Caps the trade at 200,000 compute units.</td></tr>
+          <tr><td>3</td><td>Compute Budget</td><td class="mono">SetComputeUnitPrice</td><td>A priority fee of 50,000 micro-lamports per unit (0.00001 SOL at the cap), paid by the starter, so the trade lands when the network is busy.</td></tr>
+          <tr><td>4</td><td>Associated Token</td><td class="mono">CreateIdempotent</td><td>Opens the other side’s token account for the starter’s token if it doesn’t exist; otherwise does nothing. Paid by the starter. Skipped for a SOL leg.</td></tr>
+          <tr><td>5</td><td>Token or Token-2022</td><td class="mono">TransferChecked</td><td>Leg A: the starter’s tokens, from their associated token account to the other side’s. The instruction carries the mint and decimals, and the token program checks both.</td></tr>
+          <tr><td>6</td><td>Associated Token</td><td class="mono">CreateIdempotent</td><td>Opens the starter’s token account for the other token if needed.</td></tr>
+          <tr><td>7</td><td>Token or Token-2022</td><td class="mono">TransferChecked</td><td>Leg B: the other side’s tokens to the starter. For SOL, legs are plain System transfers instead.</td></tr>
+          <tr><td>8</td><td>System</td><td class="mono">Transfer</td><td>The desk fee in SOL to the BLOCK treasury, when the fee is on. Not present otherwise.</td></tr>
+          <tr><td>9</td><td>Memo</td><td class="mono">block:&lt;id&gt;</td><td>A label explorers show, signed by the starter. It ties the transaction to its ticket.</td></tr>
+          <tr><td>10</td><td>System</td><td class="mono">Transfer 0 SOL</td><td>A zero-lamport transfer to the tag address. It costs nothing and puts every BLOCK trade in that address’s history.</td></tr>
+        </tbody></table></div>
+      <ul class="kv mono"><li><span>Signatures</span><b>2: starter (fee payer) and the other side</b></li><li><span>Typical size</span><b>about 690 bytes (SOL leg) to 830 bytes (two token legs), of Solana’s 1,232-byte limit</b></li><li><span>Typical accounts</span><b>13 to 17</b></li><li><span>Tag address</span><b class="copy" data-live-tag>—</b></li></ul>
+    </section>
+
+    <section id="nonces"><h2>Durable nonces and ticket slots</h2>
+      <p>A normal transaction includes a recent blockhash and is only valid for about 150 blocks, roughly a minute. A deal that waits for the other person to wake up can’t work like that. Solana’s answer is the durable nonce: a value stored in a small account that replaces the recent blockhash and only changes when it is used.</p>
+      <ul class="dots">
+        <li><b>Eight slots per wallet.</b> Slot <i>k</i> lives at the address derived with <code>createWithSeed(wallet, "block-k", SystemProgram)</code>, for <i>k</i> from 0 to 7. Anyone can derive them from your wallet address; only your wallet is the nonce authority.</li>
+        <li><b>Rent.</b> A nonce account is 80 bytes. Opening one costs the rent-exempt minimum for 80 bytes, <span data-live="rentNonce">—</span> right now, and closing it returns all of it.</li>
+        <li><b>One open ticket per slot.</b> Two tickets signed against the same nonce can’t both settle: the first one advances the nonce and voids the other. The desk picks a free slot for each new ticket.</li>
+        <li><b>Cancel.</b> The starter sends a transaction that only advances the nonce. The stored value changes, so the signed ticket now references a value that no longer exists and the network rejects it forever.</li>
+        <li><b>Close.</b> The Ticket slots tab withdraws the rent from every slot that isn’t holding an open ticket from this browser.</li>
+      </ul>
+    </section>
+
+    <section id="review"><h2>The review</h2>
+      <p>The review endpoint parses the transaction from its own bytes and refuses anything that doesn’t match the BLOCK shape. It checks:</p>
+      <ol class="steps-d small">
+        <li>Every instruction belongs to one of the six allowed programs.</li>
+        <li>The first instruction advances a nonce whose authority is the fee payer (the starter), and that nonce account is one of the starter’s eight BLOCK slots.</li>
+        <li>There are exactly two legs, one sent by each wallet, and each token leg lands in the receiver’s own associated token account.</li>
+        <li>The memo is <code>block:&lt;id&gt;</code> and the tag transfer is present.</li>
+        <li>The starter’s ed25519 signature verifies against the serialized message.</li>
+        <li>The nonce stored on chain still equals the transaction’s nonce, so the ticket is open.</li>
+        <li>A mainnet simulation runs with signature checks skipped; the result, any errors and the compute used are shown.</li>
+        <li>Both wallets’ current balances still cover their legs.</li>
+        <li>Each leg is priced from Jupiter, and the deal’s distance from market is shown from your side.</li>
+        <li>Each mint’s rules are read from the chain (next section).</li>
+      </ol>
+      <p>Your wallet is the final check. Before you approve, it shows the transaction and its balance changes. If the review and your wallet ever disagree, don’t sign.</p>
+    </section>
+
+    <section id="tokens"><h2>Token rules</h2>
+      <p>Classic SPL tokens and Token-2022 tokens are both supported. Token-2022 mints can carry extensions that change how transfers behave, so BLOCK reads every mint before building or reviewing a ticket.</p>
+      <div class="tblw"><table class="dt">
+        <thead><tr><th>Mint rule</th><th>What BLOCK does</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Transfer fee above 0</td><td class="bad">Refuses</td><td>The receiver would get less than the amount both sides signed for.</td></tr>
+          <tr><td>Transfer hook with a program set</td><td class="bad">Refuses</td><td>Outside code would run on every transfer, and the transfer would need extra accounts the ticket doesn’t carry.</td></tr>
+          <tr><td>Non-transferable</td><td class="bad">Refuses</td><td>The token can’t move between wallets.</td></tr>
+          <tr><td>Pausable, currently paused</td><td class="bad">Refuses</td><td>Transfers are switched off by the issuer.</td></tr>
+          <tr><td>Default account state: frozen</td><td class="bad">Refuses</td><td>A new holder’s account would start frozen.</td></tr>
+          <tr><td>Permanent delegate</td><td class="warn">Warns</td><td>The issuer can move or burn tokens in any account.</td></tr>
+          <tr><td>Freeze authority</td><td class="warn">Warns</td><td>The issuer can freeze an account, which would make a ticket fail.</td></tr>
+          <tr><td>Pausable, not paused</td><td class="warn">Warns</td><td>A pause before settlement would make the ticket fail.</td></tr>
+          <tr><td>Transfer hook slot with no program</td><td class="note2">Notes</td><td>Its authority could switch a hook on later; the ticket would then fail rather than misfire.</td></tr>
+          <tr><td>Live mint authority</td><td class="note2">Notes</td><td>The supply can still grow.</td></tr>
+          <tr><td>Scaled UI amount</td><td class="note2">Notes</td><td>Balances display through a multiplier. You sign raw units; the desk converts with the current multiplier.</td></tr>
+        </tbody></table></div>
+      <p>A failure caused by any of these rules is always a whole-transaction failure. Because both legs are in one transaction, a token that can’t move simply stops the trade; it can never leave one side paid and the other not.</p>
+    </section>
+
+    <section id="stocks"><h2>Tokenized stocks</h2>
+      <p>xStocks are tokenized shares and funds issued by Backed on Solana, such as SPYx, QQQx, NVDAx and TSLAx. The desk lists 68 of them. Read from their mints on chain, they are Token-2022 tokens with 8 decimals and these extensions: metadata pointer, permanent delegate, default account state (not frozen), scaled UI amount, pausable, confidential transfer mint and a transfer hook slot with no program set. They also have live mint and freeze authorities.</p>
+      <p>That means a stock leg always shows warnings: the issuer can freeze, pause, or move tokens through its delegate. Those are properties of the asset itself, not of BLOCK. The scaled UI amount is how the issuer reflects corporate actions; BLOCK signs raw units and shows share amounts using the multiplier in force.</p>
+      <p>The issuer limits who may hold xStocks, including US persons. Check the issuer’s terms for where you live before trading them.</p>
+    </section>
+
+    <section id="fees"><h2>Fees and rent</h2>
+      <p>The starter pays everything on a ticket. The other side pays nothing to settle.</p>
+      <div class="tblw"><table class="dt">
+        <thead><tr><th>Cost</th><th>Amount</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Desk fee</td><td><span data-live="fee">—</span> of the trade’s value</td><td>In SOL, valued from the larger leg at Jupiter prices; minimum 0.0005 SOL, maximum 5 SOL. Off while no treasury is set.</td></tr>
+          <tr><td>Network fee</td><td>0.00001 SOL</td><td>5,000 lamports for each of the two signatures.</td></tr>
+          <tr><td>Priority fee</td><td>0.00001 SOL</td><td>200,000 compute units at 50,000 micro-lamports each.</td></tr>
+          <tr><td>New token account</td><td><span data-live="rentToken">—</span> each</td><td>Only when the receiver has no account for that token yet. Rent stays with the account’s owner.</td></tr>
+          <tr><td>Ticket slot</td><td><span data-live="rentNonce">—</span> once</td><td>Refundable by closing the slot.</td></tr>
+        </tbody></table></div>
+      <p>Rent amounts above are read live from the network’s rent-exempt minimum, which has come down: an 80-byte nonce account and a 165-byte token account now cost a fraction of what they used to.</p>
+    </section>
+
+    <section id="board"><h2>The board</h2>
+      <p>The board is optional. It needs offer storage (Vercel Blob) switched on for the desk; deal links work without it.</p>
+      <ul class="dots">
+        <li><b>Posting is free.</b> An offer is a message your wallet signs, not a transaction. It lists what you give, what you want, an expiry, and optionally one wallet it’s private to.</li>
+        <li><b>Taking an offer starts a ticket.</b> The taker becomes the starter: they open a slot if needed, sign their half and post the ticket. It appears in the maker’s inbox under My tickets.</li>
+        <li><b>The maker settles.</b> One signature from the maker completes the transaction. Until then the maker’s tokens never leave their wallet.</li>
+        <li><b>Status is from the chain.</b> An offer shows as filled once one of its tickets settles. Cancelling an offer signs another free message.</li>
+      </ul>
+    </section>
+
+    <section id="status"><h2>Status and receipts</h2>
+      <ul class="kv mono"><li><span>open</span><b>the nonce is unchanged and the signature hasn’t landed</b></li><li><span>settled</span><b>the starter’s signature is confirmed on chain without error</b></li><li><span>failed</span><b>it landed and failed; nothing moved</b></li><li><span>cancelled or used</span><b>the nonce moved, so this signature can never land</b></li></ul>
+      <p>Every settled trade includes a zero-SOL transfer to the tag address, so the list of BLOCK trades is simply that address’s transaction history. The home page reads it with <code>getSignaturesForAddress</code> and parses each transaction’s legs from the chain. Each trade links to Solscan, where both legs, both signatures and the <code>block:</code> memo are visible.</p>
+    </section>
+
+    <section id="tools"><h2>Tools and data</h2>
+      <ul class="dots">
+        <li><b>Pool check.</b> A Jupiter quote for selling a size into SOL through the best route, with its price impact and the dollar difference from the market price.</li>
+        <li><b>Bag check.</b> Every holding over $20 in a wallet, each quoted against the pool at its full size.</li>
+        <li><b>Find a buyer.</b> The largest holders of a token, read from the RPC, with pool and program accounts marked. Wallets that already hold size are natural buyers.</li>
+        <li><b>Pool sells.</b> Recent sells over $500 in GeckoTerminal’s trending Solana pools, with each sell’s share of the pool.</li>
+      </ul>
+      <p>Prices and quotes come from Jupiter’s public API, pools and trades from GeckoTerminal, and everything about accounts, nonces and transactions from Solana RPC. Responses are cached for seconds to minutes to stay within public rate limits; each section shows when its data was read.</p>
+    </section>
+
+    <section id="trust"><h2>What you trust</h2>
+      <ul class="dots">
+        <li><b>Not BLOCK with your tokens.</b> There is no account BLOCK controls that ever holds them.</li>
+        <li><b>Solana’s atomicity.</b> One transaction, both legs: the runtime guarantees all or nothing.</li>
+        <li><b>Your wallet’s display.</b> BLOCK’s server builds and reviews transactions. Your wallet shows what you are about to sign; it is the last word.</li>
+        <li><b>The token issuer.</b> For tokens with authorities (stocks, stablecoins), the issuer can freeze or pause, which makes a ticket fail as a whole.</li>
+        <li><b>Your counterparty, for the price only.</b> They can’t take your leg without paying theirs, but agreeing a fair price is between you.</li>
+      </ul>
+      <div class="callout warn"><b>Stay safe.</b> BLOCK never DMs first and never asks for a seed phrase or private key. A real deal link opens on this domain and starts with <code>/desk#take=</code>.</div>
+    </section>
+
+    <section id="api"><h2>API</h2>
+      <p>One endpoint, <code>/api/block</code>, with an <code>a</code> parameter. GET responses are JSON and cacheable; POST bodies are JSON. Errors return status 400 with <code>{ "error": "…" }</code>.</p>
+      <h3>Read</h3>
+      <div class="tblw"><table class="dt api">
+        <tbody>
+          <tr><td class="mono">GET ?a=stats</td><td>Trades, volume, open offers, fee, rent, priority fee, tag, storage, latest slot.</td></tr>
+          <tr><td class="mono">GET ?a=slot</td><td>Latest confirmed slot.</td></tr>
+          <tr><td class="mono">GET ?a=wall</td><td>The home wall: memecoins and stocks with price and 24h change.</td></tr>
+          <tr><td class="mono">GET ?a=markets</td><td>SOL, cash, 13 memecoins, 68 stocks and trending coins with prices, liquidity and holders.</td></tr>
+          <tr><td class="mono">GET ?a=token&amp;mint=</td><td>Mint rules (refusals, warnings, notes), decimals, program, multiplier, price.</td></tr>
+          <tr><td class="mono">GET ?a=impact&amp;mint=</td><td>Jupiter quotes for selling $1K, $10K, $50K and $250K.</td></tr>
+          <tr><td class="mono">GET ?a=pain</td><td>Price impact of a $100K sell for each listed memecoin.</td></tr>
+          <tr><td class="mono">GET ?a=poolcheck&amp;mint=&amp;usd=</td><td>One quote by dollar size (or <code>amount=</code> in tokens).</td></tr>
+          <tr><td class="mono">GET ?a=anatomy&amp;give=&amp;get=</td><td>A sample ticket between two fresh keys: instructions, size, accounts.</td></tr>
+          <tr><td class="mono">GET ?a=settled</td><td>BLOCK trades parsed from the tag address’s history.</td></tr>
+          <tr><td class="mono">GET ?a=dumps</td><td>Recent big sells in trending pools.</td></tr>
+          <tr><td class="mono">GET ?a=nonces&amp;wallet=</td><td>A wallet’s eight ticket slots.</td></tr>
+          <tr><td class="mono">GET ?a=wallet&amp;addr=</td><td>Balances with prices.</td></tr>
+          <tr><td class="mono">GET ?a=bags&amp;addr=</td><td>Holdings with pool impact at full size.</td></tr>
+          <tr><td class="mono">GET ?a=holders&amp;mint=</td><td>Largest holders.</td></tr>
+          <tr><td class="mono">GET ?a=offers · ?a=offer&amp;id= · ?a=ticket&amp;id= · ?a=tickets&amp;wallet=</td><td>Board and stored tickets (storage on).</td></tr>
+        </tbody></table></div>
+      <h3>Write</h3>
+      <div class="tblw"><table class="dt api">
+        <tbody>
+          <tr><td class="mono">POST ?a=buildTicket</td><td><code>{ wallet, counterparty, give: { mint, amount }, get: { mint, amount } }</code> or <code>{ wallet, offerId }</code>. Returns the unsigned transaction, or <code>needsNonce</code> with a slot-opening transaction.</td></tr>
+          <tr><td class="mono">POST ?a=review</td><td><code>{ tx }</code> (base64 or base64url) or <code>{ id }</code>. The full review.</td></tr>
+          <tr><td class="mono">POST ?a=status</td><td><code>{ txs: [...] }</code>. Status for up to 60 tickets.</td></tr>
+          <tr><td class="mono">POST ?a=buildCancel</td><td><code>{ wallet, tx }</code>. A nonce-advance transaction for the starter.</td></tr>
+          <tr><td class="mono">POST ?a=buildNonce · ?a=buildNonceRefund</td><td><code>{ wallet }</code>. Open a slot, or close free slots.</td></tr>
+          <tr><td class="mono">POST ?a=submitTicket</td><td><code>{ tx, offerId?, note? }</code>. Store a signed ticket (storage on).</td></tr>
+          <tr><td class="mono">POST ?a=prepareOffer · postOffer · prepareCancelOffer · cancelOffer</td><td>The board’s signed-message flow.</td></tr>
+          <tr><td class="mono">POST ?a=send</td><td><code>{ txs: [...] }</code>. Relays fully signed transactions that use only the allowed programs, and waits for confirmation.</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section id="glossary"><h2>Glossary</h2>
+      <dl class="gl">
+        <dt>Block trade</dt><dd>A large trade agreed privately and settled off the public order book or pool.</dd>
+        <dt>Leg</dt><dd>One side of the trade: the tokens one wallet sends.</dd>
+        <dt>Starter</dt><dd>The wallet that builds and first signs a ticket. It pays the fees.</dd>
+        <dt>Ticket</dt><dd>A trade transaction signed by the starter and waiting for the other signature.</dd>
+        <dt>Durable nonce</dt><dd>A stored value that stands in for a recent blockhash, so a signature stays valid until the nonce is used.</dd>
+        <dt>Ticket slot</dt><dd>One of a wallet’s eight BLOCK nonce accounts.</dd>
+        <dt>Price impact</dt><dd>How far a trade moves a pool’s price; for a sell, the share of value lost to the pool’s repricing.</dd>
+        <dt>Tag address</dt><dd>The public address every BLOCK trade sends 0 SOL to, so the chain itself lists them.</dd>
+      </dl>
+    </section>
+  </article>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/assets/js/config.js?v=1"></script>
+<script src="/assets/js/core.js?v=1"></script>
+<script src="/assets/js/docs.js?v=1"></script>
+</body>
+</html>
