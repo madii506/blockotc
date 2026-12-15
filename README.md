@@ -6,7 +6,7 @@ Block trades for memecoins and stocks on BNB Chain. Two legs, one transaction, b
 
 | Path | What it is |
 |---|---|
-| `index.html` | Home: an intro screen (once per session), 3D seam hero, live wall, 12 numbered sections (impact meter, pinned two-leg story, order x-ray, expiry, assets, safety, compare, costs, ledger, markets, $BLOCK, FAQ) |
+| `index.html` | Home: 3D seam hero, live wall, 12 numbered sections (impact meter, pinned two-leg story, order x-ray, expiry, assets, safety, compare, costs, ledger, markets, $BLOCK, FAQ) |
 | `desk.html` | The desk: new ticket, take a ticket (deal links), my tickets, board, tools, approvals |
 | `docs.html` | Full documentation and API reference |
 | `404.html` | Not-found page |
