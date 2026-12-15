@@ -32,7 +32,7 @@
   if (G && !RM) { G.set(HERO, { opacity: 0 }); G.set('.h-hero .ln > span', { yPercent: 110 }); }
   var heroed = false, heroGo = function () { if (!heroed) { heroed = true; heroIn(); } };
   if (GATED) addEventListener('block:entering', function () { setTimeout(heroGo, 380); });
-  else if (window.__blockLocked) heroGo(); else { addEventListener('block:locked', heroGo); setTimeout(heroGo, 3600); }
+  else if (window.__blockLocked) heroGo(); else { addEventListener('block:locked', heroGo); setTimeout(heroGo, 1800); }
   addEventListener('block:entered', function () { if (ST) ST.refresh(); });
 
   // ---------------------------------------------------------------- the wall: real BNB Chain tokens, real 24h moves, drifting rows
