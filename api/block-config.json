@@ -1,607 +1,719 @@
 {
  "name": "BLOCK",
- "tag": "Cfnz45hzdyhnSw9zVrAvbBigo4kY1pMLzjcBYrwjsyiK",
+ "chain": {
+  "id": 56,
+  "hex": "0x38",
+  "name": "BNB Chain",
+  "explorer": "https://bscscan.com",
+  "native": "BNB"
+ },
+ "router": "0x111111125421ca6dc452d289314280a0f8842a65",
+ "wbnb": "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
+ "domain": {
+  "name": "1inch Aggregation Router",
+  "version": "6"
+ },
+ "tag": "0x424c4f434b",
  "treasury": null,
- "feeBps": 30,
- "feeMinLamports": 500000,
- "feeMaxLamports": 5000000000,
- "cuLimit": 200000,
- "cuPriceMicroLamports": 50000,
+ "feeBps": 0,
  "cash": [
   {
-   "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-   "symbol": "USDC",
-   "name": "USD Coin"
+   "sym": "USDT",
+   "name": "Tether USD",
+   "addr": "0x55d398326f99059ff775485246999027b3197955",
+   "dec": 18,
+   "cg": "binance-bridged-usdt-bnb-smart-chain",
+   "logo": "/assets/logos/bnb/0x55d398326f99059ff775485246999027b3197955.webp"
   },
   {
-   "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-   "symbol": "USDT",
-   "name": "Tether USD"
+   "sym": "USDC",
+   "name": "USD Coin",
+   "addr": "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+   "dec": 18,
+   "cg": "binance-bridged-usdc-bnb-smart-chain",
+   "logo": "/assets/logos/bnb/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d.webp"
+  },
+  {
+   "sym": "FDUSD",
+   "name": "First Digital USD",
+   "addr": "0xc5f0f7b66764f6ec8c8dff7ba683102295e16409",
+   "dec": 18,
+   "cg": "first-digital-usd",
+   "logo": "/assets/logos/bnb/0xc5f0f7b66764f6ec8c8dff7ba683102295e16409.webp"
+  }
+ ],
+ "majors": [
+  {
+   "sym": "BNB",
+   "name": "BNB",
+   "addr": "native",
+   "dec": 18,
+   "cg": "binancecoin",
+   "logo": "/assets/logos/bnb/bnb.webp"
+  },
+  {
+   "sym": "CAKE",
+   "name": "PancakeSwap",
+   "addr": "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82",
+   "dec": 18,
+   "cg": "pancakeswap-token",
+   "logo": "/assets/logos/bnb/0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82.webp"
+  },
+  {
+   "sym": "ASTER",
+   "name": "Aster",
+   "addr": "0x000ae314e2a2172a039b26378814c252734f556a",
+   "dec": 18,
+   "cg": "aster-2",
+   "logo": "/assets/logos/bnb/0x000ae314e2a2172a039b26378814c252734f556a.webp"
+  },
+  {
+   "sym": "BTCB",
+   "name": "Bitcoin BEP2",
+   "addr": "0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c",
+   "dec": 18,
+   "cg": "binance-bitcoin",
+   "logo": "/assets/logos/bnb/0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c.webp"
+  },
+  {
+   "sym": "ETH",
+   "name": "Ethereum (Binance-Peg)",
+   "addr": "0x2170ed0880ac9a755fd29b2688956bd959f933f8",
+   "dec": 18,
+   "cg": "binance-peg-weth",
+   "logo": "/assets/logos/bnb/0x2170ed0880ac9a755fd29b2688956bd959f933f8.webp"
   }
  ],
  "memes": [
   {
-   "sym": "BONK",
-   "name": "Bonk",
-   "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-   "logo": "BONK"
+   "sym": "TST",
+   "name": "Test",
+   "addr": "0x86bb94ddd16efc8bc58e6b056e8df71d9e666429",
+   "dec": 18,
+   "cg": "test-3",
+   "logo": "/assets/logos/bnb/0x86bb94ddd16efc8bc58e6b056e8df71d9e666429.webp"
   },
   {
-   "sym": "WIF",
-   "name": "dogwifhat",
-   "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
-   "logo": "WIF"
+   "sym": "币安人生",
+   "name": "BinanceLife",
+   "addr": "0x924fa68a0fc644485b8df8abfa0a41c2e7744444",
+   "dec": 18,
+   "cg": "bianrensheng",
+   "logo": "/assets/logos/bnb/0x924fa68a0fc644485b8df8abfa0a41c2e7744444.webp"
   },
   {
-   "sym": "PENGU",
-   "name": "Pudgy Penguins",
-   "mint": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
-   "logo": "PENGU"
+   "sym": "TUT",
+   "name": "Tutorial",
+   "addr": "0xcaae2a2f939f51d97cdfa9a86e79e3f085b799f3",
+   "dec": 18,
+   "cg": "tutorial",
+   "logo": "/assets/logos/bnb/0xcaae2a2f939f51d97cdfa9a86e79e3f085b799f3.webp"
   },
   {
-   "sym": "Fartcoin",
-   "name": "Fartcoin",
-   "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
-   "logo": "FARTCOIN"
+   "sym": "SIREN",
+   "name": "Siren",
+   "addr": "0x997a58129890bbda032231a52ed1ddc845fc18e1",
+   "dec": 18,
+   "cg": "siren-2",
+   "logo": "/assets/logos/bnb/0x997a58129890bbda032231a52ed1ddc845fc18e1.webp"
   },
   {
-   "sym": "POPCAT",
-   "name": "Popcat",
-   "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
-   "logo": "POPCAT"
+   "sym": "4",
+   "name": "4",
+   "addr": "0x0a43fc31a73013089df59194872ecae4cae14444",
+   "dec": 18,
+   "cg": "4-2",
+   "logo": "/assets/logos/bnb/0x0a43fc31a73013089df59194872ecae4cae14444.webp"
   },
   {
-   "sym": "MEW",
-   "name": "cat in a dogs world",
-   "mint": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
-   "logo": "MEW"
+   "sym": "哈基米",
+   "name": "Hajimi",
+   "addr": "0x82ec31d69b3c289e541b50e30681fd1acad24444",
+   "dec": 18,
+   "cg": "hakimi",
+   "logo": "/assets/logos/bnb/0x82ec31d69b3c289e541b50e30681fd1acad24444.webp"
   },
   {
-   "sym": "MOODENG",
-   "name": "Moo Deng",
-   "mint": "ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
-   "logo": "MOODENG"
+   "sym": "龙虾",
+   "name": "Lobster",
+   "addr": "0xeccbb861c0dda7efd964010085488b69317e4444",
+   "dec": 18,
+   "cg": "lobster-2",
+   "logo": "/assets/logos/bnb/0xeccbb861c0dda7efd964010085488b69317e4444.webp"
   },
   {
-   "sym": "PNUT",
-   "name": "Peanut the Squirrel",
-   "mint": "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
-   "logo": "PNUT"
+   "sym": "PALU",
+   "name": "Palu",
+   "addr": "0x02e75d28a8aa2a0033b8cf866fcf0bb0e1ee4444",
+   "dec": 18,
+   "cg": "palu",
+   "logo": "/assets/logos/bnb/0x02e75d28a8aa2a0033b8cf866fcf0bb0e1ee4444.webp"
   },
   {
-   "sym": "GOAT",
-   "name": "Goatseus Maximus",
-   "mint": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
-   "logo": "GOAT"
-  },
-  {
-   "sym": "FWOG",
-   "name": "FWOG",
-   "mint": "A8C3xuqscfmyLrte3VmTqrAq8kgMASius9AFNANwpump",
-   "logo": "FWOG"
-  },
-  {
-   "sym": "michi",
-   "name": "michi",
-   "mint": "5mbK36SZ7J19An8jFochhQS4of8g6BwUjbeCSxBSoWdp",
-   "logo": "MICHI"
-  },
-  {
-   "sym": "USELESS",
-   "name": "USELESS COIN",
-   "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
-   "logo": "USELESS"
-  },
-  {
-   "sym": "PUMP",
-   "name": "Pump",
-   "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
-   "logo": "PUMP"
+   "sym": "我踏马来了",
+   "name": "Wo Ta Ma Lai Le",
+   "addr": "0xc51a9250795c0186a6fb4a7d20a90330651e4444",
+   "dec": 18,
+   "cg": "wo-ta-ma-laile"
   }
  ],
  "stocks": [
   {
-   "sym": "SPY",
-   "name": "S&P 500",
-   "tok": "SPYx",
-   "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
-   "kind": "etf"
-  },
-  {
-   "sym": "QQQ",
-   "name": "Nasdaq-100",
-   "tok": "QQQx",
-   "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
-   "kind": "etf"
-  },
-  {
+   "tok": "NVDAB",
    "sym": "NVDA",
-   "name": "Nvidia",
-   "tok": "NVDAx",
-   "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
-   "kind": "stock"
+   "name": "NVIDIA",
+   "addr": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "nvidia-bstocks",
+   "logo": "/assets/logos/bnb/0x02fca66c1d1afb4e2a7884261eb00f63598a7436.webp"
   },
   {
-   "sym": "TSLA",
-   "name": "Tesla",
-   "tok": "TSLAx",
-   "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
-   "kind": "stock"
+   "tok": "SOXSB",
+   "sym": "SOXS",
+   "name": "Direxion Semiconductor Bear 3X",
+   "addr": "0xe28cd11c99af2df76bb8ada4cd0ef3904378280f",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "direxion-semiconductor-bear-3x-etf-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0xe28cd11c99af2df76bb8ada4cd0ef3904378280f.webp"
   },
   {
-   "sym": "AAPL",
-   "name": "Apple",
-   "tok": "AAPLx",
-   "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
-   "kind": "stock"
+   "tok": "SOXLB",
+   "sym": "SOXL",
+   "name": "Semiconductor Bull 3X",
+   "addr": "0xd97d097a89113fa59b76c572e5b2eb647e8eefaf",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "semicon-bull-3x-etf-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0xd97d097a89113fa59b76c572e5b2eb647e8eefaf.webp"
   },
   {
-   "sym": "MSFT",
-   "name": "Microsoft",
-   "tok": "MSFTx",
-   "mint": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX",
-   "kind": "stock"
+   "tok": "ANTB",
+   "sym": "ANT",
+   "name": "Anthropic",
+   "addr": "0x38dd26788cf2d901e3abf04efe3007d459d0fc53",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "anthropic-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102180413/large/antb.png"
   },
   {
+   "tok": "SPCXB",
+   "sym": "SPCX",
+   "name": "SpaceX",
+   "addr": "0xbe9d156892e55e7154bcd3cb0fea677f9d3103e1",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "spacex-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0xbe9d156892e55e7154bcd3cb0fea677f9d3103e1.webp"
+  },
+  {
+   "tok": "GOOGLB",
    "sym": "GOOGL",
    "name": "Alphabet",
-   "tok": "GOOGLx",
-   "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
-   "kind": "stock"
+   "addr": "0x3f53de71c126bdabae20f9cd64848d317f6c3238",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "alphabet-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x3f53de71c126bdabae20f9cd64848d317f6c3238.webp"
   },
   {
-   "sym": "META",
-   "name": "Meta",
-   "tok": "METAx",
-   "mint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
-   "kind": "stock"
-  },
-  {
-   "sym": "AMZN",
-   "name": "Amazon",
-   "tok": "AMZNx",
-   "mint": "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg",
-   "kind": "stock"
-  },
-  {
-   "sym": "AVGO",
-   "name": "Broadcom",
-   "tok": "AVGOx",
-   "mint": "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo",
-   "kind": "stock"
-  },
-  {
-   "sym": "AMD",
-   "name": "AMD",
-   "tok": "AMDx",
-   "mint": "XsXcJ6GZ9kVnjqGsjBnktRcuwMBmvKWh8S93RefZ1rF",
-   "kind": "stock"
-  },
-  {
-   "sym": "PLTR",
-   "name": "Palantir",
-   "tok": "PLTRx",
-   "mint": "XsoBhf2ufR8fTyNSjqfU71DYGaE6Z3SUGAidpzriAA4",
-   "kind": "stock"
-  },
-  {
-   "sym": "NFLX",
-   "name": "Netflix",
-   "tok": "NFLXx",
-   "mint": "XsEH7wWfJJu2ZT3UCFeVfALnVA6CP5ur7Ee11KmzVpL",
-   "kind": "stock"
-  },
-  {
-   "sym": "ORCL",
-   "name": "Oracle",
-   "tok": "ORCLx",
-   "mint": "XsjFwUPiLofddX5cWFHW35GCbXcSu1BCUGfxoQAQjeL",
-   "kind": "stock"
-  },
-  {
-   "sym": "JPM",
-   "name": "JPMorgan",
-   "tok": "JPMx",
-   "mint": "XsMAqkcKsUewDrzVkait4e5u4y8REgtyS7jWgCpLV2C",
-   "kind": "stock"
-  },
-  {
-   "sym": "LLY",
-   "name": "Eli Lilly",
-   "tok": "LLYx",
-   "mint": "Xsnuv4omNoHozR6EEW5mXkw8Nrny5rB3jVfLqi6gKMH",
-   "kind": "stock"
-  },
-  {
-   "sym": "COIN",
-   "name": "Coinbase",
-   "tok": "COINx",
-   "mint": "Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu",
-   "kind": "stock"
-  },
-  {
-   "sym": "HOOD",
-   "name": "Robinhood",
-   "tok": "HOODx",
-   "mint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
-   "kind": "stock"
-  },
-  {
+   "tok": "MSTRB",
    "sym": "MSTR",
    "name": "Strategy",
-   "tok": "MSTRx",
-   "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
-   "kind": "stock"
+   "addr": "0xe87afb3076aeb0f9b14e368de8145ae6a2826a14",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "strategy-tokenized-bstocks",
+   "logo": "/assets/logos/bnb/0xe87afb3076aeb0f9b14e368de8145ae6a2826a14.webp"
   },
   {
+   "tok": "EWYB",
+   "sym": "EWY",
+   "name": "iShares MSCI South Korea",
+   "addr": "0xbe82f76637dba2c114c41df856c2c51e522e2cb8",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "ishares-msci-south-korea-etf-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0xbe82f76637dba2c114c41df856c2c51e522e2cb8.webp"
+  },
+  {
+   "tok": "KORUB",
+   "sym": "KORU",
+   "name": "South Korea Bull 3X",
+   "addr": "0x1ffad32d69c5fead99f88c25ca0191edc3757636",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "south-korea-bull-3x-etf-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174771/large/korub.png"
+  },
+  {
+   "tok": "NBISB",
+   "sym": "NBIS",
+   "name": "Nebius",
+   "addr": "0xe256bc2a4f5297f8ba6f043f180a46300ecbcbb1",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "nebius-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0xe256bc2a4f5297f8ba6f043f180a46300ecbcbb1.webp"
+  },
+  {
+   "tok": "SKHYB",
+   "sym": "SKHY",
+   "name": "SK Hynix",
+   "addr": "0xca750ef65f295bbecd685abf54e82caf297bdb61",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "sk-hynix-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0xca750ef65f295bbecd685abf54e82caf297bdb61.webp"
+  },
+  {
+   "tok": "SNDKB",
+   "sym": "SNDK",
+   "name": "SanDisk",
+   "addr": "0x3ee4df61bd4f867e349beae8bfe07bc31b4850fb",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "sandisk-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102173744/large/sandisk-tokenized-bStocks-sndkb.png"
+  },
+  {
+   "tok": "QQQB",
+   "sym": "QQQ",
+   "name": "Invesco QQQ",
+   "addr": "0x205812cdbed920aff76c6580abd681a46d11efc7",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "invesco-qqq-trust-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x205812cdbed920aff76c6580abd681a46d11efc7.webp"
+  },
+  {
+   "tok": "MUB",
+   "sym": "MU",
+   "name": "Micron Technology",
+   "addr": "0xcdf2f3e0fa43c47a6662a91c9e4a7c5f69762699",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "micron-technology-bstock",
+   "logo": "/assets/logos/bnb/0xcdf2f3e0fa43c47a6662a91c9e4a7c5f69762699.webp"
+  },
+  {
+   "tok": "MUUB",
+   "sym": "MUU",
+   "name": "Direxion MU Bull 2X",
+   "addr": "0x0bb3fa77e0809f42948e435f04883c25415e8263",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "direxion-mu-bull-2x-etf-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174770/large/muub.png"
+  },
+  {
+   "tok": "CRCLB",
    "sym": "CRCL",
    "name": "Circle",
-   "tok": "CRCLx",
-   "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
-   "kind": "stock"
+   "addr": "0x80f3d493ebce97e343c53d29a137942416b4ffc0",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "circle-internet-group-bstock",
+   "logo": "/assets/logos/bnb/0x80f3d493ebce97e343c53d29a137942416b4ffc0.webp"
   },
   {
-   "sym": "GOLD",
-   "name": "Gold",
-   "tok": "GLDx",
-   "mint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
-   "kind": "metal"
+   "tok": "BNCB",
+   "sym": "BNC",
+   "name": "CEA Industries",
+   "addr": "0x4902c5ebc598265ed2212b559b042de8a5eeec3f",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "cea-industries-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102178415/large/CEA_bstock.png"
   },
   {
-   "sym": "ABBV",
-   "name": "AbbVie",
-   "tok": "ABBVx",
-   "mint": "XswbinNKyPmzTa5CskMbCPvMW6G5CMnZXZEeQSSQoie",
-   "kind": "stock"
+   "tok": "TSLAB",
+   "sym": "TSLA",
+   "name": "Tesla",
+   "addr": "0x5b1910eaad6450e50f816082aa078c41f10c292f",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "tesla-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x5b1910eaad6450e50f816082aa078c41f10c292f.webp"
   },
   {
-   "sym": "ABT",
-   "name": "Abbott",
-   "tok": "ABTx",
-   "mint": "XsHtf5RpxsQ7jeJ9ivNewouZKJHbPxhPoEy6yYvULr7",
-   "kind": "stock"
-  },
-  {
-   "sym": "ACN",
-   "name": "Accenture",
-   "tok": "ACNx",
-   "mint": "Xs5UJzmCRQ8DWZjskExdSQDnbE6iLkRu2jjrRAB1JSU",
-   "kind": "stock"
-  },
-  {
-   "sym": "APP",
-   "name": "AppLovin",
-   "tok": "APPx",
-   "mint": "XsPdAVBi8Zc1xvv53k4JcMrQaEDTgkGqKYeh7AYgPHV",
-   "kind": "stock"
-  },
-  {
-   "sym": "AZN",
-   "name": "AstraZeneca",
-   "tok": "AZNx",
-   "mint": "Xs3ZFkPYT2BN7qBMqf1j1bfTeTm1rFzEFSsQ1z3wAKU",
-   "kind": "stock"
-  },
-  {
-   "sym": "BAC",
-   "name": "Bank of America",
-   "tok": "BACx",
-   "mint": "XswsQk4duEQmCbGzfqUUWYmi7pV7xpJ9eEmLHXCaEQP",
-   "kind": "stock"
-  },
-  {
-   "sym": "BRK.B",
-   "name": "Berkshire Hathaway",
-   "tok": "BRK.Bx",
-   "mint": "Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x",
-   "kind": "stock"
-  },
-  {
-   "sym": "CMCSA",
-   "name": "Comcast",
-   "tok": "CMCSAx",
-   "mint": "XsvKCaNsxg2GN8jjUmq71qukMJr7Q1c5R2Mk9P8kcS8",
-   "kind": "stock"
-  },
-  {
-   "sym": "CRM",
-   "name": "Salesforce",
-   "tok": "CRMx",
-   "mint": "XsczbcQ3zfcgAEt9qHQES8pxKAVG5rujPSHQEXi4kaN",
-   "kind": "stock"
-  },
-  {
-   "sym": "CRWD",
-   "name": "CrowdStrike",
-   "tok": "CRWDx",
-   "mint": "Xs7xXqkcK7K8urEqGg52SECi79dRp2cEKKuYjUePYDw",
-   "kind": "stock"
-  },
-  {
-   "sym": "CSCO",
-   "name": "Cisco",
-   "tok": "CSCOx",
-   "mint": "Xsr3pdLQyXvDJBFgpR5nexCEZwXvigb8wbPYp4YoNFf",
-   "kind": "stock"
-  },
-  {
-   "sym": "CVX",
-   "name": "Chevron",
-   "tok": "CVXx",
-   "mint": "XsNNMt7WTNA2sV3jrb1NNfNgapxRF5i4i6GcnTRRHts",
-   "kind": "stock"
-  },
-  {
-   "sym": "DFDV",
-   "name": "DeFi Development",
-   "tok": "DFDVx",
-   "mint": "Xs2yquAgsHByNzx68WJC55WHjHBvG9JsMB7CWjTLyPy",
-   "kind": "stock"
-  },
-  {
-   "sym": "DHR",
-   "name": "Danaher",
-   "tok": "DHRx",
-   "mint": "Xseo8tgCZfkHxWS9xbFYeKFyMSbWEvZGFV1Gh53GtCV",
-   "kind": "stock"
-  },
-  {
-   "sym": "GME",
-   "name": "GameStop",
-   "tok": "GMEx",
-   "mint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
-   "kind": "stock"
-  },
-  {
-   "sym": "GS",
-   "name": "Goldman Sachs",
-   "tok": "GSx",
-   "mint": "XsgaUyp4jd1fNBCxgtTKkW64xnnhQcvgaxzsbAq5ZD1",
-   "kind": "stock"
-  },
-  {
-   "sym": "HD",
-   "name": "Home Depot",
-   "tok": "HDx",
-   "mint": "XszjVtyhowGjSC5odCqBpW1CtXXwXjYokymrk7fGKD3",
-   "kind": "stock"
-  },
-  {
-   "sym": "HON",
-   "name": "Honeywell",
-   "tok": "HONx",
-   "mint": "XsRbLZthfABAPAfumWNEJhPyiKDW6TvDVeAeW7oKqA2",
-   "kind": "stock"
-  },
-  {
-   "sym": "IBM",
-   "name": "IBM",
-   "tok": "IBMx",
-   "mint": "XspwhyYPdWVM8XBHZnpS9hgyag9MKjLRyE3tVfmCbSr",
-   "kind": "stock"
-  },
-  {
+   "tok": "INTCB",
    "sym": "INTC",
    "name": "Intel",
-   "tok": "INTCx",
-   "mint": "XshPgPdXFRWB8tP1j82rebb2Q9rPgGX37RuqzohmArM",
-   "kind": "stock"
+   "addr": "0xe614e2fc6c787035ff51f452e8e826bfd32d5283",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "intel-tokenized-bstocks",
+   "logo": "/assets/logos/bnb/0xe614e2fc6c787035ff51f452e8e826bfd32d5283.webp"
   },
   {
-   "sym": "IWM",
-   "name": "Russell 2000",
-   "tok": "IWMx",
-   "mint": "XsbELVbLGBkn7xfMfyYuUipKGt1iRUc2B7pYRvFTFu3",
-   "kind": "etf"
+   "tok": "TQQQB",
+   "sym": "TQQQ",
+   "name": "ProShares UltraPro QQQ",
+   "addr": "0x462b5f13b7c7748279358962925c5de83bb9e598",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "proshares-ultrapro-qqq-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x462b5f13b7c7748279358962925c5de83bb9e598.webp"
   },
   {
-   "sym": "JNJ",
-   "name": "Johnson & Johnson",
-   "tok": "JNJx",
-   "mint": "XsGVi5eo1Dh2zUpic4qACcjuWGjNv8GCt3dm5XcX6Dn",
-   "kind": "stock"
+   "tok": "SQQQB",
+   "sym": "SQQQ",
+   "name": "ProShares UltraPro Short QQQ",
+   "addr": "0x25e572b466d152604d9e6c3e53b432b978825342",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "proshares-ultrapro-short-qqq-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102179142/large/sqqqb.png"
   },
   {
-   "sym": "KO",
-   "name": "Coca-Cola",
-   "tok": "KOx",
-   "mint": "XsaBXg8dU5cPM6ehmVctMkVqoiRG2ZjMo1cyBJ3AykQ",
-   "kind": "stock"
+   "tok": "AMZNB",
+   "sym": "AMZN",
+   "name": "Amazon",
+   "addr": "0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "amazon-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00.webp"
   },
   {
-   "sym": "LIN",
-   "name": "Linde",
-   "tok": "LINx",
-   "mint": "XsSr8anD1hkvNMu8XQiVcmiaTP7XGvYu7Q58LdmtE8Z",
-   "kind": "stock"
+   "tok": "AMDB",
+   "sym": "AMD",
+   "name": "AMD",
+   "addr": "0x75fd4cf6f8392e41e70391d60c90c0d5211603a1",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "advanced-micro-devices-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x75fd4cf6f8392e41e70391d60c90c0d5211603a1.webp"
   },
   {
-   "sym": "MCD",
-   "name": "McDonald’s",
-   "tok": "MCDx",
-   "mint": "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2",
-   "kind": "stock"
+   "tok": "SNXXB",
+   "sym": "SNXX",
+   "name": "Tradr 2X Long SNDK",
+   "addr": "0x9e82e3da8f1115b73d24bb24113ab836ffdab6b6",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "tradr-2x-long-sndk-etf-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174764/large/SNXXB.png"
   },
   {
-   "sym": "MDT",
-   "name": "Medtronic",
-   "tok": "MDTx",
-   "mint": "XsDgw22qRLTv5Uwuzn6T63cW69exG41T6gwQhEK22u2",
-   "kind": "stock"
+   "tok": "USARB",
+   "sym": "USAR",
+   "name": "USA Rare Earth",
+   "addr": "0xcd345d4450e04cdef422a60b97d9265d24e0bcee",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "usa-rare-earth-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102175309/large/USARB.png"
   },
   {
-   "sym": "MRK",
-   "name": "Merck",
-   "tok": "MRKx",
-   "mint": "XsnQnU7AdbRZYe2akqqpibDdXjkieGFfSkbkjX1Sd1X",
-   "kind": "stock"
+   "tok": "AAPLB",
+   "sym": "AAPL",
+   "name": "Apple",
+   "addr": "0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "apple-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a.webp"
   },
   {
+   "tok": "QNTB",
+   "sym": "QNT",
+   "name": "Quantinuum",
+   "addr": "0xd721c192d612db77621df57a9fab38418033c02e",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "quantinuum-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174765/large/qntb.png"
+  },
+  {
+   "tok": "ORCLB",
+   "sym": "ORCL",
+   "name": "Oracle",
+   "addr": "0x4684d9887fc1c71cba7bab8e88835cec217eb598",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "oracle-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x4684d9887fc1c71cba7bab8e88835cec217eb598.webp"
+  },
+  {
+   "tok": "AXTIB",
+   "sym": "AXTI",
+   "name": "AXT",
+   "addr": "0x9bdc8b470dbf89dbcb123587c6f5e49cca3463be",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "axt-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174759/large/axtbstock.png"
+  },
+  {
+   "tok": "AVGOB",
+   "sym": "AVGO",
+   "name": "Broadcom",
+   "addr": "0x76682c454467b3a1150ad8b6a92fc5ee2c21d7ed",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "broadcom-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x76682c454467b3a1150ad8b6a92fc5ee2c21d7ed.webp"
+  },
+  {
+   "tok": "SPYB",
+   "sym": "SPY",
+   "name": "S&P 500 (SPY)",
+   "addr": "0x7138b48df7d98d7e3cc221bfe7192d0a178182d8",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "spy-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x7138b48df7d98d7e3cc221bfe7192d0a178182d8.webp"
+  },
+  {
+   "tok": "LITEB",
+   "sym": "LITE",
+   "name": "Lumentum",
+   "addr": "0x64748bea17b6d19e242adf20425de2440c656142",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "lumentum-holdings-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174256/large/bstocks_liteb.png"
+  },
+  {
+   "tok": "MINIMAXB",
+   "sym": "MINIMAX",
+   "name": "Minimax",
+   "addr": "0xe5f1ac04227347fb57542e627c117c1e61b787ea",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "minimax-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0xe5f1ac04227347fb57542e627c117c1e61b787ea.webp"
+  },
+  {
+   "tok": "UVXYB",
+   "sym": "UVXY",
+   "name": "ProShares Ultra VIX",
+   "addr": "0x63ba610118fff2d6b6052cb681dcfab78cea1aa9",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "proshares-ultra-vix-short-term-futures-etf-bstocks-tokenized-etf",
+   "img": "https://coin-images.coingecko.com/coins/images/102179672/large/UVXYB.png"
+  },
+  {
+   "tok": "METAB",
+   "sym": "META",
+   "name": "Meta Platforms",
+   "addr": "0x7425889fe94f9d693e8daefe88bcced6acfef4c0",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "meta-platforms-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x7425889fe94f9d693e8daefe88bcced6acfef4c0.webp"
+  },
+  {
+   "tok": "BMNRB",
+   "sym": "BMNR",
+   "name": "BitMine",
+   "addr": "0x3548da95a9effe481e8604664d75e95821e557f5",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "bitmine-immersion-technologies-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x3548da95a9effe481e8604664d75e95821e557f5.webp"
+  },
+  {
+   "tok": "IRENB",
+   "sym": "IREN",
+   "name": "IREN",
+   "addr": "0xfdc2f2cab77b28f7ef6c819a404706cfa9bca33b",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "iren-limited-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102175302/large/irenb.png"
+  },
+  {
+   "tok": "MRVLB",
    "sym": "MRVL",
    "name": "Marvell",
-   "tok": "MRVLx",
-   "mint": "XsuxRGDzbLjnJ72v74b7p9VY6N66uYgTCyfwwRjVCJA",
-   "kind": "stock"
+   "addr": "0x16cd4fe7e8880ecc3ba222795229e20489fc2c76",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "marvell-technology-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174586/large/mrvlb-bstocks.png"
   },
   {
-   "sym": "NVO",
-   "name": "Novo Nordisk",
-   "tok": "NVOx",
-   "mint": "XsfAzPzYrYjd4Dpa9BU3cusBsvWfVB9gBcyGC87S57n",
-   "kind": "stock"
+   "tok": "EWJB",
+   "sym": "EWJ",
+   "name": "iShares MSCI Japan",
+   "addr": "0x26e32dab9f844d7256db4195b3a43750272a51e9",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "ishares-msci-japan-etf-bstocks-tokenized-etf",
+   "img": "https://coin-images.coingecko.com/coins/images/102180334/large/ewjb.png"
   },
   {
-   "sym": "OPEN",
-   "name": "Opendoor",
-   "tok": "OPENx",
-   "mint": "XsGtpmjhmC8kyjVSWL4VicGu36ceq9u55PTgF8bhGv6",
-   "kind": "stock"
+   "tok": "SECZB",
+   "sym": "SECZ",
+   "name": "Securitize",
+   "addr": "0x32c980f38907ace4fac643c3765d9b32842af60f",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "securitize-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102179333/large/securitized.png"
   },
   {
-   "sym": "PEP",
-   "name": "PepsiCo",
-   "tok": "PEPx",
-   "mint": "Xsv99frTRUeornyvCfvhnDesQDWuvns1M852Pez91vF",
-   "kind": "stock"
+   "tok": "AAOIB",
+   "sym": "AAOI",
+   "name": "Applied Optoelectronics",
+   "addr": "0x10343ef7da3301493d7ecb647d68a288c6c1db2f",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "applied-optoelectronics-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174590/large/aaoib-bstocks.png"
   },
   {
-   "sym": "PFE",
-   "name": "Pfizer",
-   "tok": "PFEx",
-   "mint": "XsAtbqkAP1HJxy7hFDeq7ok6yM43DQ9mQ1Rh861X8rw",
-   "kind": "stock"
+   "tok": "COINB",
+   "sym": "COIN",
+   "name": "Coinbase",
+   "addr": "0x585bde7c54abb5ccd7791f923d6c2187635f3952",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "coinbase-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x585bde7c54abb5ccd7791f923d6c2187635f3952.webp"
   },
   {
-   "sym": "PG",
-   "name": "Procter & Gamble",
-   "tok": "PGx",
-   "mint": "XsYdjDjNUygZ7yGKfQaB6TxLh2gC6RRjzLtLAGJrhzV",
-   "kind": "stock"
+   "tok": "INTWB",
+   "sym": "INTW",
+   "name": "GraniteShares 2X Long INTC",
+   "addr": "0x0735d9904b7e34e6fe39b0f66e00c111b3f2b681",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "graniteshares-2x-long-intc-etf-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174761/large/intwb.png"
   },
   {
-   "sym": "TBLL",
-   "name": "Treasury bills",
-   "tok": "TBLLx",
-   "mint": "XsqBC5tcVQLYt8wqGCHRnAUUecbRYXoJCReD6w7QEKp",
-   "kind": "etf"
+   "tok": "CBRSB",
+   "sym": "CBRS",
+   "name": "Cerebras",
+   "addr": "0xe81c6bb0266cd68b4f17278531dd03ea1f12da4e",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "cerebras-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174365/large/cbrsb-bstocks.png"
   },
   {
-   "sym": "TMO",
-   "name": "Thermo Fisher",
-   "tok": "TMOx",
-   "mint": "Xs8drBWy3Sd5QY3aifG9kt9KFs2K3PGZmx7jWrsrk57",
-   "kind": "stock"
+   "tok": "CRWVB",
+   "sym": "CRWV",
+   "name": "CoreWeave",
+   "addr": "0x33e7317e17838fee56b10fe8d0b9ca6ca3090c95",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "coreweave-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102174775/large/coreweave.png"
   },
   {
-   "sym": "TQQQ",
-   "name": "Nasdaq-100 3x",
-   "tok": "TQQQx",
-   "mint": "XsjQP3iMAaQ3kQScQKthQpx9ALRbjKAjQtHg6TFomoc",
-   "kind": "etf"
+   "tok": "NFLXB",
+   "sym": "NFLX",
+   "name": "Netflix",
+   "addr": "0xd6829ea836b6fa224d099d40e54b31262f874631",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "netflix-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0xd6829ea836b6fa224d099d40e54b31262f874631.webp"
   },
   {
-   "sym": "UNH",
-   "name": "UnitedHealth",
-   "tok": "UNHx",
-   "mint": "XszvaiXGPwvk2nwb3o9C1CX4K6zH8sez11E6uyup6fe",
-   "kind": "stock"
+   "tok": "HOODB",
+   "sym": "HOOD",
+   "name": "Robinhood",
+   "addr": "0xa394dcea3fd3847fd793afbfd163e2e3858b7c65",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "robinhood-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0xa394dcea3fd3847fd793afbfd163e2e3858b7c65.webp"
   },
   {
-   "sym": "V",
-   "name": "Visa",
-   "tok": "Vx",
-   "mint": "XsqgsbXwWogGJsNcVZ3TyVouy2MbTkfCFhCGGGcQZ2p",
-   "kind": "stock"
+   "tok": "COHRB",
+   "sym": "COHR",
+   "name": "Coherent",
+   "addr": "0x5131859a059b2446abeefe0f5d313b3c54ff3d36",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "coherent-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102175306/large/COHRB.png"
   },
   {
-   "sym": "VTI",
-   "name": "Total US market",
-   "tok": "VTIx",
-   "mint": "XsssYEQjzxBCFgvYFFNuhJFBeHNdLWYeUSP8F45cDr9",
-   "kind": "etf"
+   "tok": "MSFTB",
+   "sym": "MSFT",
+   "name": "Microsoft",
+   "addr": "0x80106cb3ead06659a5ad19df39d9b4733863b9b0",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "microsoft-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x80106cb3ead06659a5ad19df39d9b4733863b9b0.webp"
   },
   {
-   "sym": "WMT",
-   "name": "Walmart",
-   "tok": "WMTx",
-   "mint": "Xs151QeqTCiuKtinzfRATnUESM2xTU6V9Wy8Vy538ci",
-   "kind": "stock"
+   "tok": "SKDDB",
+   "sym": "SKDD",
+   "name": "GraniteShares 2X Short SK Hynix",
+   "addr": "0x515f386fc664980db2ab30c574ec210983232493",
+   "dec": 18,
+   "kind": "etf",
+   "cg": "graniteshares-2x-short-sk-hynix-daily-etf-bbstocks-tokenized-etf",
+   "img": "https://coin-images.coingecko.com/coins/images/102179919/large/skddb.png"
   },
   {
-   "sym": "XOM",
-   "name": "Exxon Mobil",
-   "tok": "XOMx",
-   "mint": "XsaHND8sHyfMfsWPj6kSdd5VwvCayZvjYgKmmcNL5qh",
-   "kind": "stock"
+   "tok": "BEB",
+   "sym": "BE",
+   "name": "Bloom Energy",
+   "addr": "0x5519de00f5388c17d886b97cb5d2d43a812a82bc",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "bloom-energy-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102175187/large/BEB.png"
   },
   {
-   "sym": "SCHF",
-   "name": "Developed markets",
-   "tok": "SCHFx",
-   "mint": "XsWAnFM77x6YvpdaZoos79R12o4Yj4r7EVkaTWddzhU",
-   "kind": "etf"
+   "tok": "CYPHB",
+   "sym": "CYPH",
+   "name": "Cypherpunk Technologies",
+   "addr": "0x0393c28065c54e48b45bdb05eff5c401cf891da1",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "cypherpunk-technologies-bstocks-tokenized-stock",
+   "img": "https://coin-images.coingecko.com/coins/images/102178975/large/CYPHB.jpg"
   },
   {
-   "sym": "IEMG",
-   "name": "Emerging markets",
-   "tok": "IEMGx",
-   "mint": "XsFnZawJdLdXfBSEt5Vw29K5vdBiHotdPLjUPafpfHs",
-   "kind": "etf"
-  },
-  {
-   "sym": "IJR",
-   "name": "S&P SmallCap 600",
-   "tok": "IJRx",
-   "mint": "XsyZcb97BzETAqi9BoP2C9D196MiMNBisGMVNje2Thz",
-   "kind": "etf"
-  },
-  {
-   "sym": "TLT",
-   "name": "20+ year Treasuries",
-   "tok": "TLTx",
-   "mint": "XsqD2nwDfGHYNUisQiPWmhQo2xAPLJY51tC2wyxDV4v",
-   "kind": "etf"
-  },
-  {
-   "sym": "VOO",
-   "name": "S&P 500 (Vanguard)",
-   "tok": "VOOx",
-   "mint": "Xsd7TduTbjuYCFL7Uoujb8SbkZLmUsuYNLn7KdvX21x",
-   "kind": "etf"
-  },
-  {
-   "sym": "SLV",
-   "name": "Silver",
-   "tok": "SLVx",
-   "mint": "XsxAd6okt8y1RRK6gNg7iJaqiWNiq5Md5EDf3ZrF2dm",
-   "kind": "metal"
+   "tok": "PLTRB",
+   "sym": "PLTR",
+   "name": "Palantir",
+   "addr": "0x0ca5d51d0277bd006fd9607d3e560785ebad8222",
+   "dec": 18,
+   "kind": "stock",
+   "cg": "palantir-technologies-bstocks-tokenized-stock",
+   "logo": "/assets/logos/bnb/0x0ca5d51d0277bd006fd9607d3e560785ebad8222.webp"
   }
  ],
  "wall": [
-  "PUMP",
-  "NVDAx",
-  "BONK",
-  "TSLAx",
-  "WIF",
-  "SPYx",
-  "Fartcoin",
-  "AAPLx",
-  "PENGU",
-  "MSTRx",
-  "POPCAT",
-  "COINx",
-  "MEW",
-  "METAx",
-  "GOAT",
-  "HOODx",
-  "MOODENG",
-  "GOOGLx",
-  "PNUT",
-  "CRCLx",
-  "USELESS",
-  "GMEx",
-  "FWOG",
-  "QQQx",
-  "michi"
+  "BNB",
+  "NVDAB",
+  "TST",
+  "CAKE",
+  "SPCXB",
+  "币安人生",
+  "ASTER",
+  "GOOGLB",
+  "4",
+  "BTCB",
+  "MSTRB",
+  "SIREN",
+  "ETH",
+  "NBISB",
+  "PALU",
+  "TUT",
+  "EWYB",
+  "哈基米",
+  "SOXSB",
+  "龙虾",
+  "TSLAB",
+  "AAPLB",
+  "QQQB",
+  "SPYB",
+  "COINB"
  ]
 }
