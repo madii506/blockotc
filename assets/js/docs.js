@@ -1,6 +1,6 @@
 /* BLOCK docs: table of contents that follows the page, live numbers, copyable tag */
 (function () {
-  B.boot({ slot: true });
+  B.boot({});
   var links = Array.prototype.slice.call(document.querySelectorAll('.toc a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
   function on() { var y = innerHeight * 0.3, act = 0; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < y) act = i; }); links.forEach(function (a, i) { a.classList.toggle('on', i === act); }); }
   addEventListener('scroll', on, { passive: true }); on();

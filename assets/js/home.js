@@ -1,56 +1,65 @@
-/* BLOCK home: live wall, the impact meter, the pinned two-leg story, the x-ray, nonce timers, lanes, checks, costs, ledger and markets. */
+/* BLOCK home (BNB Chain): live wall, the impact meter, the pinned two-leg story, the order x-ray, ticket timers, the token universe, checks, costs, ledger and markets. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var G = window.gsap, ST = window.ScrollTrigger, RM = B.rm, DESK = innerWidth > 980;
   if (G && ST) G.registerPlugin(ST);
-  var SOL = B.SOL, BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
-  var METER = [['BONK', BONK], ['WIF', 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm'], ['POPCAT', '7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr'], ['PENGU', '2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv'], ['Fartcoin', '9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump'], ['MOODENG', 'ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY'], ['GOAT', 'CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump'], ['USELESS', 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk']];
-  var M = { wall: null, markets: null, impact: {}, prices: {} };
+  var lc = function (x) { return String(x || '').toLowerCase(); };
+  // the meter's coins, by symbol; their addresses come from the desk's own token list
+  var METER = [['哈基米'], ['TST'], ['币安人生'], ['4'], ['龙虾'], ['TUT'], ['SIREN'], ['PALU']];
+  var M = { wall: null, markets: null, impact: {}, prices: {}, uni: null };
   var when = function (el, fn, margin) { if (!el) return; if (!('IntersectionObserver' in window)) return fn(); var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { rootMargin: margin || '600px 0px' }); io.observe(el); };
-  var price = function (mint) { return M.prices[mint]; };
+  var price = function (a) { return M.prices[lc(a)]; };
+  function sym(x) { var L = (M.uni && M.uni.tokens) || []; for (var i = 0; i < L.length; i++) if (L[i].sym === x) return L[i]; return null; }
+  var uniP = B.api('universe', null, 25000).then(function (u) { M.uni = u; (u.tokens || []).forEach(function (t) { if (t.usd != null) M.prices[lc(t.addr)] = t.usd; }); if (u.chain && u.chain.explorer) B.explorer = u.chain.explorer;
+    METER.forEach(function (m) { var t = sym(m[0]); m[1] = t ? t.addr : null; m[2] = t; }); return u; }).catch(function () { return null; });
 
   B.boot();
   $$('[data-words]').forEach(B.splitWords);
 
-  // ---------------------------------------------------------------- hero copy enters when the block locks
-  function heroIn() { var long = document.documentElement.classList.contains('intro-long');
-    if (!G || RM) { if (G) G.set(['.kick', '.lead', '.hero-in .cta .btn', '.hero-in .foot', '.hero-strip > div', '.wall', '.h-hero .ln > span'], { opacity: 1, yPercent: 0 }); return; }
+  // ---------------------------------------------------------------- hero copy enters as the intro opens (or when the block locks)
+  var GATED = document.documentElement.classList.contains('gate-on'), HERO = ['.kick', '.lead', '.hero-in .cta .btn', '.hero-strip > div', '.wall'];
+  function heroIn() {
+    if (!G || RM) { if (G) G.set(HERO.concat('.h-hero .ln > span'), { opacity: 1, yPercent: 0 }); return; }
     var tl = G.timeline({ defaults: { ease: 'power4.out' } });
     tl.set('.kick', { opacity: 1 }).add(function () { B.scramble($('.kick'), $('.kick').textContent, 650); })
       .fromTo('.h-hero .ln > span', { yPercent: 110, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.09 }, 0.05)
       .fromTo('.lead', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 }, 0.35)
       .fromTo('.hero-in .cta .btn', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.07, clearProps: 'transform' }, 0.45)
-      .fromTo('.hero-in .foot', { opacity: 0 }, { opacity: 1, duration: 0.8 }, 0.6)
       .fromTo('.hero-strip > div', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.06 }, 0.55)
-      .fromTo('.wall', { opacity: 0 }, { opacity: 1, duration: long ? 1.8 : 1, ease: 'power2.out' }, 0);
+      .fromTo('.wall', { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'power2.out' }, 0.1);
   }
-  if (G && !RM) { G.set(['.kick', '.lead', '.hero-in .cta .btn', '.hero-in .foot', '.hero-strip > div', '.wall'], { opacity: 0 }); G.set('.h-hero .ln > span', { yPercent: 110 }); }
-  if (window.__blockLocked) heroIn(); else { var once = false; addEventListener('block:locked', function () { if (!once) { once = true; heroIn(); } }); setTimeout(function () { if (!once) { once = true; heroIn(); } }, 3600); }
+  if (G && !RM) { G.set(HERO, { opacity: 0 }); G.set('.h-hero .ln > span', { yPercent: 110 }); }
+  var heroed = false, heroGo = function () { if (!heroed) { heroed = true; heroIn(); } };
+  if (GATED) addEventListener('block:entering', function () { setTimeout(heroGo, 380); });
+  else if (window.__blockLocked) heroGo(); else { addEventListener('block:locked', heroGo); setTimeout(heroGo, 3600); }
+  addEventListener('block:entered', function () { if (ST) ST.refresh(); });
 
-  // ---------------------------------------------------------------- the wall: real tokens, real 24h moves, drifting rows
-  function tileHTML(t) { var ch = t.ch24; return '<div class="wt" data-mint="' + t.mint + '">' + B.icon({ logo: t.logo, symbol: t.sym, icon: t.icon, mint: t.mint }, 28) + '<b>' + B.esc(t.sym) + '</b><em class="' + B.cls(ch) + '">' + (ch == null ? '—' : B.pct(ch)) + '</em></div>'; }
+  // ---------------------------------------------------------------- the wall: real BNB Chain tokens, real 24h moves, drifting rows
+  function tileHTML(t) { var ch = t.ch24; return '<div class="wt" data-a="' + lc(t.addr) + '">' + B.icon(t, 28) + '<b>' + B.esc(t.sym) + '</b><em class="' + B.cls(ch) + '">' + (ch == null ? '—' : B.pct(ch)) + '</em></div>'; }
   function buildWall(w) { var box = $('#wall'); if (!box || !w.tokens.length) return; var T = w.tokens, rows = innerWidth <= 980 ? 5 : 7, html = '';
     for (var r = 0; r < rows; r++) { var seq = []; for (var k = 0; k < T.length; k++) seq.push(T[(k * 3 + r * 7) % T.length]); html += '<div class="wrow">' + seq.concat(seq).map(tileHTML).join('') + '</div>'; }
     box.innerHTML = html; if (!G || RM) return;
     $$('.wrow', box).forEach(function (row, i) { var dir = i % 2 ? 1 : -1, dur = 90 + (i * 17) % 40; G.fromTo(row, { xPercent: dir > 0 ? -50 : 0 }, { xPercent: dir > 0 ? 0 : -50, duration: dur, ease: 'none', repeat: -1 }); });
     setInterval(function () { if (document.hidden) return; var all = $$('.wt', box), t = all[(Math.random() * all.length) | 0]; if (t) { t.classList.add('flash'); setTimeout(function () { t.classList.remove('flash'); }, 1400); } }, 900); }
-  function paintWall(w) { w.tokens.forEach(function (t) { M.prices[t.mint] = t.usd; $$('.wt[data-mint="' + t.mint + '"] em').forEach(function (e) { e.className = B.cls(t.ch24); e.textContent = t.ch24 == null ? '—' : B.pct(t.ch24); }); });
-    if (w.sol && w.sol.usd) { M.prices[SOL] = w.sol.usd; B.state.solUsd = w.sol.usd; B.setLive('sol', B.price(w.sol.usd)); var ce = $('[data-live="solch"]'); if (ce && w.sol.ch24 != null) { ce.className = B.cls(w.sol.ch24); ce.textContent = B.pct(w.sol.ch24); } }
+  function paintWall(w) { w.tokens.forEach(function (t) { if (t.usd != null) M.prices[lc(t.addr)] = t.usd; $$('.wt[data-a="' + lc(t.addr) + '"] em').forEach(function (e) { e.className = B.cls(t.ch24); e.textContent = t.ch24 == null ? '—' : B.pct(t.ch24); }); });
+    if (w.bnb && w.bnb.usd) { M.prices.bnb = w.bnb.usd; B.state.bnbUsd = w.bnb.usd; B.setLive('bnb', B.price(w.bnb.usd)); var ce = $('[data-live="bnbch"]'); if (ce && w.bnb.ch24 != null) { ce.className = B.cls(w.bnb.ch24); ce.textContent = B.pct(w.bnb.ch24); } }
     example(); }
   B.api('wall').then(function (w) { M.wall = w; buildWall(w); paintWall(w); }).catch(function () { $('.wall') && ($('.wall').style.display = 'none'); });
   setInterval(function () { if (!document.hidden) B.api('wall').then(function (w) { M.wall = w; paintWall(w); }).catch(function () {}); }, 60000);
 
   // ---------------------------------------------------------------- the chain rail
-  (function () { var links = $$('.chain a'), fill = $('.chain-fill'), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
-    function on() { var y = innerHeight * 0.42, act = 0; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < y) act = i; }); links.forEach(function (a, i) { a.classList.toggle('on', i === act); a.classList.toggle('done', i < act); });
+  (function () { var links = $$('.chain a'), fill = $('.chain-fill'), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }), rail = $('.chain'), wide = [$('#uniRows')].filter(Boolean);
+    function on() { var y = innerHeight * 0.42, act = 0;
+      if (rail && rail.getClientRects().length) { var rr = rail.getBoundingClientRect(); rail.classList.toggle('over', wide.some(function (w) { var r = w.getBoundingClientRect(); return r.top < rr.bottom && r.bottom > rr.top; })); } secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < y) act = i; }); links.forEach(function (a, i) { a.classList.toggle('on', i === act); a.classList.toggle('done', i < act); });
       if (fill) { var h = document.documentElement.scrollHeight - innerHeight, p = h > 0 ? (scrollY / h) : 0, ol = $('.chain ol'); fill.style.height = (p * (ol.offsetHeight - 12)) + 'px'; }
       $$('.links a[href^="#"]').forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); a.classList.toggle('on', !!(s && s.getBoundingClientRect().top < y && s.getBoundingClientRect().bottom > y)); }); }
     addEventListener('scroll', on, { passive: true }); on(); })();
 
-  // ---------------------------------------------------------------- 01 the impact meter
+  // ---------------------------------------------------------------- 01 the impact meter (KyberSwap best route, live)
   var meter = { coin: 0, size: 3 };
-  $('#mCoins').innerHTML = METER.map(function (c, i) { return '<button class="chip' + (i === meter.coin ? ' on' : '') + '" data-i="' + i + '" role="tab">' + B.icon({ symbol: c[0], mint: c[1] }, 22) + B.esc(c[0]) + '</button>'; }).join('');
+  function meterChips() { $('#mCoins').innerHTML = METER.map(function (c, i) { return '<button class="chip' + (i === meter.coin ? ' on' : '') + '" data-i="' + i + '" role="tab"' + (c[2] || !M.uni ? '' : ' disabled') + '>' + B.icon(c[2] || { sym: c[0] }, 22) + B.esc(c[0]) + '</button>'; }).join(''); }
+  meterChips(); uniP.then(meterChips);
   $$('#mSizes button').forEach(function (b) { b.classList.toggle('on', +b.dataset.s === meter.size); });
   $('#mBars').innerHTML = ['$1K', '$10K', '$50K', '$250K'].map(function (l, i) { return '<div class="bar" data-s="' + i + '"><span><b>' + l + '</b><em class="mono"></em></span><i></i></div>'; }).join('');
   function chart(imp) { var svg = $('#mChart'); if (!svg) return; var w = 320, h = 180, base = 46, drop = Math.min(96, 8 + Math.sqrt(Math.max(0, imp)) * 12.5), x0 = 206, bw = 20, pts = [];
@@ -65,35 +74,34 @@
       '<text x="' + (w - 8) + '" y="' + (base - 9) + '" fill="#fff" font-family="GeistMono" font-size="10" text-anchor="end">your price</text>' +
       '<text x="' + (x0 - 6) + '" y="' + (base + drop + 4) + '" fill="#ff5c5c" font-family="GeistMono" font-size="10" text-anchor="end">' + B.pct(-imp) + '</text>';
     if (G && !RM) { var c = svg.querySelector('.cnd'); G.fromTo(c, { attr: { height: 0 } }, { attr: { height: drop }, duration: 0.9, ease: 'power3.out' }); } }
-  function paintMeter() { var c = METER[meter.coin], d = M.impact[c[1]]; if (!d) return; var row = d.sizes[meter.size] || {};
-    $$('#mBars .bar').forEach(function (b, i) { var r = d.sizes[i] || {}, v = r.impactPct; b.classList.toggle('on', i === meter.size); b.querySelector('i').style.height = v == null ? '4%' : Math.max(5, Math.min(100, Math.sqrt(v / 60) * 100)) + '%'; b.querySelector('em').textContent = v == null ? '—' : v.toFixed(2) + '%'; });
+  function paintMeter() { var c = METER[meter.coin], d = c[1] && M.impact[lc(c[1])]; if (!d) return; var row = d.sizes[meter.size] || {};
+    $$('#mBars .bar').forEach(function (b, i) { var r = d.sizes[i] || {}, v = r.impactPct; b.classList.toggle('on', i === meter.size); b.querySelector('i').style.height = v == null ? '4%' : Math.max(5, Math.min(100, Math.sqrt(Math.max(0, v) / 60) * 100)) + '%'; b.querySelector('em').textContent = v == null ? '—' : v.toFixed(2) + '%'; });
     if (row.impactPct == null) { $('#mImp').textContent = '—'; $('#mRoute').textContent = row.error || 'no route at this size right now'; return; }
     B.count($('#mImp'), row.impactPct, function (v) { return v.toFixed(2) + '%'; }, 0.9);
-    $('#mRoute').textContent = 'route: ' + (row.route || []).join(' → ');
-    $('#mSell').textContent = B.usd(row.usd) + ' of ' + c[0]; $('#mPays').textContent = B.usd(row.poolUsd); $('#mLoss').textContent = B.usd(row.lossUsd);
+    $('#mRoute').textContent = 'KyberSwap route: ' + ((row.route || []).join(', ') || '—');
+    $('#mSell').textContent = B.usd(row.usd) + ' of ' + c[0]; $('#mPays').textContent = B.usd(row.poolUsd) + (row.outBnb != null ? ' · ' + B.bnb(row.outBnb, 2) : ''); $('#mLoss').textContent = B.usd(row.lossUsd);
     chart(row.impactPct); }
-  function loadImpact(mint) { if (M.impact[mint]) return Promise.resolve(M.impact[mint]); $('#meter').classList.add('loading');
-    return B.api('impact', { mint: mint }, 30000).then(function (d) { M.impact[mint] = d; return d; }).finally(function () { $('#meter').classList.remove('loading'); }); }
-  function selectCoin(i) { meter.coin = i; $$('#mCoins .chip').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); }); loadImpact(METER[i][1]).then(paintMeter).catch(function (e) { $('#mImp').textContent = '—'; $('#mRoute').textContent = e.message; }); }
+  function loadImpact(a) { var k = lc(a); if (M.impact[k]) return Promise.resolve(M.impact[k]); $('#meter').classList.add('loading');
+    return B.api('impact', { addr: a }, 40000).then(function (d) { M.impact[k] = d; return d; }).finally(function () { $('#meter').classList.remove('loading'); }); }
+  function selectCoin(i) { if (!METER[i][1]) return; meter.coin = i; $$('#mCoins .chip').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); }); loadImpact(METER[i][1]).then(paintMeter).catch(function (e) { $('#mImp').textContent = '—'; $('#mRoute').textContent = e.message; }); }
   $('#mCoins').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b) selectCoin(+b.dataset.i); });
   $('#mSizes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; meter.size = +b.dataset.s; $$('#mSizes button').forEach(function (x) { x.classList.toggle('on', x === b); }); paintMeter(); });
   $('#mBars').addEventListener('click', function (e) { var b = e.target.closest('.bar'); if (!b) return; meter.size = +b.dataset.s; $$('#mSizes button').forEach(function (x) { x.classList.toggle('on', +x.dataset.s === meter.size); }); paintMeter(); });
-  when($('#pool'), function () { loadImpact(BONK).then(function (d) { paintMeter();
-      var r = d.sizes[3]; if (r && r.impactPct != null) { var ll = $('#liveline'); ll.innerHTML = 'Right now, selling <b>' + B.usd(r.usd) + ' of BONK</b>' + (d.token.mcap ? ', a ' + B.usd(d.token.mcap, true) + ' coin,' : '') + ' through Jupiter’s best route costs <b>' + r.impactPct.toFixed(2) + '%</b> in price impact. That’s <b>' + B.usd(r.lossUsd) + '</b> gone before anyone else reacts.<em>quoted ' + B.ago(d.at) + ' · route ' + B.esc((r.route || []).join(' → ')) + '</em>'; ll.hidden = false; }
+  when($('#pool'), function () { uniP.then(function () { var c = METER[0]; if (!c[1]) throw new Error('prices aren’t loading right now'); return loadImpact(c[1]); }).then(function (d) { paintMeter();
+      var r = d.sizes[3]; if (r && r.impactPct != null) { var ll = $('#liveline'); ll.innerHTML = 'Right now, selling <b>' + B.usd(r.usd) + ' of ' + B.esc(METER[0][0]) + '</b>' + (d.token.mcap ? ', a ' + B.usd(d.token.mcap, true) + ' coin,' : '') + ' through KyberSwap’s best route costs <b>' + r.impactPct.toFixed(2) + '%</b>. That’s <b>' + B.usd(r.lossUsd) + '</b> gone before anyone else reacts.<em>quoted ' + B.ago(d.at) + ' · route ' + B.esc((r.route || []).join(', ')) + '</em>'; ll.hidden = false; }
     }).catch(function (e) { $('#mRoute').textContent = e.message; });
-    B.api('pain', null, 40000).then(paintPain).catch(function () { $('#painList').innerHTML = '<li class="empty">Jupiter isn’t answering right now. Try again in a minute.</li>'; }); });
-  function paintPain(d) { var rows = d.rows.filter(function (r) { return r.impactPct != null; }), max = Math.max.apply(null, rows.map(function (r) { return r.impactPct; }).concat([1]));
+    B.api('pain', null, 60000).then(paintPain).catch(function () { $('#painList').innerHTML = '<li class="empty">KyberSwap isn’t answering right now. Try again in a minute.</li>'; }); });
+  function paintPain(d) { var rows = d.rows.filter(function (r) { return r.impactPct != null; }).map(function (r) { return { r: r, v: Math.abs(r.impactPct) }; }).sort(function (a, b) { return b.v - a.v; }), max = Math.max.apply(null, rows.map(function (x) { return x.v; }).concat([1]));
     $('#painAt').textContent = 'quoted ' + B.ago(d.at);
-    $('#painList').innerHTML = rows.map(function (r) { return '<li>' + B.icon({ logo: r.logo, symbol: r.symbol, icon: r.icon, mint: r.mint }, 22) + '<b>' + B.esc(r.symbol) + '</b><span class="pb"><i data-w="' + (r.impactPct / max * 100).toFixed(1) + '"></i></span><em>' + r.impactPct.toFixed(2) + '%</em></li>'; }).join('');
+    if (!rows.length) { $('#painList').innerHTML = '<li class="empty">No quotes came back just now.</li>'; return; }
+    $('#painList').innerHTML = rows.map(function (x) { return '<li>' + B.icon(x.r, 22) + '<b>' + B.esc(x.r.sym) + '</b><span class="pb"><i data-w="' + (x.v / max * 100).toFixed(1) + '"></i></span><em>' + x.v.toFixed(2) + '%</em></li>'; }).join('');
     requestAnimationFrame(function () { $$('#painList i').forEach(function (i, k) { setTimeout(function () { i.style.width = i.dataset.w + '%'; }, 60 * k); }); }); }
 
   // ---------------------------------------------------------------- 02 the two-leg story (pinned on desktop)
-  function example() { var bp = price(BONK), sp = price(SOL); if (!(bp > 0 && sp > 0)) return; var give = 25e9, v = give * bp, get = Math.round(v * 0.985 / sp * 10) / 10;
-    $('#exGive').textContent = B.int(give) + ' BONK'; $('#exGiveUsd').textContent = '≈ ' + B.usd(v) + ' at market'; $('#exGet').textContent = B.num(get, 1) + ' SOL'; $('#exGetUsd').textContent = '≈ ' + B.usd(get * sp) + ' · 1.5% under market';
-    var mp = (M.markets && find(M.markets, 'ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY')) || {}, tp = (M.markets && find(M.markets, 'XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB')) || {};
-    if (mp.usd) $('[data-ex="mood"]').textContent = '≈ ' + B.usd(420000 * mp.usd); if (tp.usd) $('[data-ex="tsla"]').textContent = '≈ ' + B.usd(30 * tp.usd); }
-  function find(mk, mint) { var all = [mk.sol].concat(mk.cash, mk.memes, mk.stocks, mk.trending || []); for (var i = 0; i < all.length; i++) if (all[i] && all[i].mint === mint) return all[i]; return null; }
-  B.api('anatomy', { give: BONK, get: SOL }).then(function (a) { $('#exIx').textContent = a.ixs.length; $('#exBytes').textContent = B.int(a.bytes); }).catch(function () {});
+  function example() { var hj = sym('哈基米'), bp = hj && price(hj.addr), np = price('bnb'); if (!(bp > 0 && np > 0)) return; var give = 9e6, v = give * bp, get = Math.round(v * 0.985 / np * 100) / 100;
+    $('#exGive').textContent = B.int(give) + ' 哈基米'; $('#exGiveUsd').textContent = '≈ ' + B.usd(v) + ' at market'; $('#exGet').textContent = B.num(get, 2) + ' BNB'; $('#exGetUsd').textContent = '≈ ' + B.usd(get * np) + ' · 1.5% under market';
+    var ts = sym('TST'), tl = sym('TSLAB'); if (ts && price(ts.addr)) $('[data-ex="mood"]').textContent = '≈ ' + B.usd(1e6 * price(ts.addr)); if (tl && price(tl.addr)) $('[data-ex="tsla"]').textContent = '≈ ' + B.usd(30 * price(tl.addr)); }
+  uniP.then(function () { example(); var hj = sym('哈基米'); return B.api('anatomy', { give: hj ? hj.addr : '', get: 'BNB' }); }).then(function (a) { if (a && a.call) $('#exBytes').textContent = B.int(a.call.bytes); }).catch(function () {});
   (function story() { var steps = $$('#steps li'), A = $('#legA'), Bb = $('#legB'), frame = $('#txFrame'), sl = $('#seamline i'), link = $('#linkChip'), done = $('#settledTag'), flat = $('#flatChart');
     function setStep(i) { steps.forEach(function (s, k) { s.classList.toggle('on', k === i); s.classList.toggle('done', k < i); }); }
     if (!G || RM) { setStep(4); $('#sigA').textContent = 'signed'; $('#sigA').classList.add('ok'); $('#sigB').textContent = 'signed'; $('#sigB').classList.add('ok'); G && G.set([frame, done, flat], { opacity: 1 }); return; }
@@ -111,83 +119,132 @@
         onToggle: function (self) { $('.pin-prog').classList.toggle('act', self.isActive); }, onUpdate: function (self) { var t = self.progress * tl.duration(); tl.time(t); setStep(Math.min(4, Math.floor(t + 0.02))); $('#pinProg').style.transform = 'scaleX(' + self.progress + ')'; } }); setStep(0); tl.time(0.0001); }
     else { setStep(0); var k = 0, playing = false; when($('#stage'), function () { (function loop() { setStep(k); tl.tweenTo('s' + k, { duration: 1.1 }); k = (k + 1) % 5; setTimeout(loop, k === 0 ? 3600 : 2300); })(); }, '0px'); } })();
 
-  // ---------------------------------------------------------------- 03 x-ray
-  var PAIRS = [[BONK, SOL, 'BONK', 'SOL'], ['EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm', 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh', 'WIF', 'NVDAx'], ['pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'PUMP', 'USDC'], [SOL, 'XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB', 'SOL', 'TSLAx']];
-  $('#xPairs').innerHTML = PAIRS.map(function (p, i) { return '<button data-i="' + i + '"' + (i ? '' : ' class="on"') + '>' + B.icon({ symbol: p[2], mint: p[0] }, 16) + p[2] + ' → ' + B.icon({ symbol: p[3], mint: p[1] }, 16) + p[3] + '</button>'; }).join('');
-  var WHY = { AdvanceNonceAccount: 'Keeps the starter’s signature valid until the ticket settles or is cancelled. It has to be the very first instruction, and it moves the nonce so this signature can only land once.',
-    SetComputeUnitLimit: 'Caps how much compute the trade may use, so the priority fee is predictable.', SetComputeUnitPrice: 'A small priority fee, paid by the starter, so the trade lands even when the network is busy.',
-    CreateIdempotent: 'Opens the receiver’s token account for this mint if they don’t have one yet, paid by the starter. If it already exists, this does nothing.',
-    TransferChecked: 'One leg. Moves the exact raw amount from the sender’s own token account to the receiver’s, and checks the mint and its decimals on the way.',
-    Transfer: 'A plain SOL transfer between the two wallets.', Memo: 'A label the explorer shows. It makes the receipt easy to find and tells the review page which ticket this is.' };
-  function why(ix) { if (ix.name === 'Transfer' && ix.to === 'tag') return 'Sends 0 SOL to one public tag address. It costs nothing, and it means every BLOCK trade ever made can be listed with a single RPC call.';
-    if (ix.name === 'Transfer' && ix.to === 'treasury') return 'The desk fee, in SOL, from the starter to the BLOCK treasury.'; if (ix.name === 'Transfer') return 'One leg: a plain SOL transfer from ' + (ix.from === 'starter' ? 'the starter to the other side' : 'the other side to the starter') + '.'; return WHY[ix.name] || ''; }
-  function title(ix) { if (ix.name === 'Transfer' && ix.to === 'tag') return 'Ping the BLOCK tag'; if (ix.name === 'Transfer' && ix.to === 'treasury') return 'Desk fee'; if (ix.name === 'TransferChecked' || (ix.name === 'Transfer' && ix.from)) return (ix.from === 'starter' ? 'Leg A · starter → other side' : 'Leg B · other side → starter');
-    return { AdvanceNonceAccount: 'Advance the nonce', SetComputeUnitLimit: 'Compute limit', SetComputeUnitPrice: 'Priority fee', CreateIdempotent: 'Open their token account', Memo: 'Receipt label' }[ix.name] || ix.name; }
-  function paintX(a) { var leg = function (ix) { return ix.name === 'TransferChecked' || (ix.name === 'Transfer' && (ix.to === 'starter' || ix.to === 'other side')); };
-    $('#bricks').innerHTML = a.ixs.map(function (ix, i) { return '<li class="brick' + (leg(ix) ? ' leg' : '') + '" data-p="' + B.esc(ix.program) + '"><span class="bi">' + String(i + 1).padStart(2, '0') + '</span><span class="bp">' + B.esc(ix.program) + '</span><span class="bn"><b>' + B.esc(ix.name) + (ix.amount ? ' <span style="display:inline;color:var(--mute);font-weight:500">' + B.esc(ix.amount) + '</span>' : '') + '</b><span>' + B.esc(title(ix)) + '</span></span><span class="bs">' + (ix.signers.length ? 'signs: ' + B.esc(ix.signers.join(', ')) : '') + '</span><p class="bx">' + B.esc(why(ix)) + '</p></li>'; }).join('');
-    B.count($('#xBytes'), a.bytes, B.int, 0.9); $('#xBytesBar').style.width = (a.bytes / a.limit * 100).toFixed(1) + '%'; $('#xAccts').textContent = a.accounts; $('#xProgs').textContent = a.programs.length; $('#xSigs').textContent = a.signatures;
+  // ---------------------------------------------------------------- 03 x-ray: a real, unsigned ticket, field by field
+  var PAIRS = [['哈基米', 'BNB'], ['NVDAB', 'USDT'], ['TST', 'USDT'], ['BNB', 'TSLAB']];
+  function addrOf(x) { if (x === 'BNB') return 'BNB'; var t = sym(x); return t ? t.addr : null; }
+  function pairBtns() { $('#xPairs').innerHTML = PAIRS.map(function (p, i) { return '<button data-i="' + i + '"' + (i ? '' : ' class="on"') + '>' + B.icon(sym(p[0]) || { sym: p[0] }, 16) + p[0] + ' → ' + B.icon(sym(p[1]) || { sym: p[1] }, 16) + p[1] + '</button>'; }).join(''); }
+  pairBtns(); uniP.then(pairBtns);
+  function fields(a) { var o = a.order, tr = a.traits, g = a.give, w = a.get, sh = function (x) { return B.short(x, 6); }, wb = function (t) { return t.sym === 'BNB' ? ' (as WBNB)' : ''; };
+    return [['Order', 'salt', sh(o.salt), 'Random, and it starts with BLOCK’s tag 0x424c4f434b, which is “BLOCK” in hex. The desk and the ledger only accept orders that carry it.'],
+      ['Order', 'maker', sh(o.maker), 'The wallet that signs. The router checks the signature against this address and moves the maker’s leg out of it.'],
+      ['Order', 'receiver', 'the maker', 'Zero, which means the maker’s own wallet receives the other leg. BLOCK refuses any other receiver.'],
+      ['Order', 'makerAsset', g.sym + wb(g), g.sym === 'BNB' ? 'What the maker hands over. BNB travels as WBNB inside the router, and the taker can receive it as plain BNB.' : 'What the maker hands over: the token contract ' + sh(o.makerAsset) + '.'],
+      ['Order', 'takerAsset', w.sym + wb(w), w.sym === 'BNB' ? 'What the taker hands over. The taker can pay in plain BNB, and the maker receives plain BNB.' : 'What the taker hands over: the token contract ' + sh(o.takerAsset) + '.'],
+      ['Order', 'makingAmount', B.amount(g.amount) + ' ' + g.sym, 'The maker’s leg, counted in the token’s smallest units. About $100,000 at market in this example.'],
+      ['Order', 'takingAmount', B.amount(w.amount) + ' ' + w.sym, 'The taker’s leg: 1.5% under market here, the price both sides agreed.'],
+      ['Order', 'makerTraits', 'who · when · once', 'The rules in one number: the only wallet that may settle (…' + tr.allowedSender.slice(-8) + '), the expiry (' + new Date(tr.expiry * 1000).toUTCString().slice(5, 22) + ' UTC), a random one-time nonce, “settle whole, once”' + (tr.unwrapToBnb ? ' and “pay me in BNB”' : '') + '.'],
+      ['Signature', 'EIP-712', 'the maker signs, free', 'One signature over all eight fields, the router’s address and BNB Chain’s id. Changing any of them breaks it.'],
+      ['Router', 'fillOrder', a.call.selector + ' · ' + B.int(a.call.bytes) + ' bytes', 'The taker’s one transaction. The router checks the signature, the expiry, the allowed wallet and the one-time bit, then moves both legs, or reverts and moves nothing.']]; }
+  function paintX(a) { var F = fields(a);
+    $('#bricks').innerHTML = F.map(function (f, i) { var leg = /Amount$/.test(f[1]); return '<li class="brick' + (leg ? ' leg' : '') + '" data-p="' + B.esc(f[0]) + '"><span class="bi">' + String(i + 1).padStart(2, '0') + '</span><span class="bp">' + B.esc(f[0]) + '</span><span class="bn"><b>' + B.esc(f[1]) + '</b><span>' + B.esc(f[2]) + '</span></span><span class="bs"></span><p class="bx">' + B.esc(f[3]) + '</p></li>'; }).join('');
+    B.count($('#xBytes'), a.call.bytes, B.int, 0.9); $('#xBytesBar').style.width = Math.min(100, a.call.bytes / 6).toFixed(1) + '%'; $('#xAccts').textContent = '3'; $('#xProgs').textContent = '8'; $('#xSigs').textContent = '2';
     if (G && !RM) G.fromTo('#bricks .brick', { y: 34, rotateX: -55, opacity: 0 }, { y: 0, rotateX: 0, opacity: 1, duration: 0.7, stagger: 0.055, ease: 'power3.out' }); }
   var xc = {};
   function loadX(i) { var p = PAIRS[i]; $$('#xPairs button').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); }); if (xc[i]) return paintX(xc[i]);
-    B.api('anatomy', { give: p[0], get: p[1] }).then(function (a) { xc[i] = a; paintX(a); }).catch(function (e) { $('#bricks').innerHTML = '<li class="brick"><span class="bi">!</span><span class="bn"><b>Couldn’t build this one right now</b><span>' + B.esc(e.message) + '</span></span></li>'; }); }
+    uniP.then(function () { var g = addrOf(p[0]), t = addrOf(p[1]); if (!g || !t) throw new Error('prices aren’t loading right now'); return B.api('anatomy', { give: g, get: t }); }).then(function (a) { xc[i] = a; paintX(a); })
+      .catch(function (e) { $('#bricks').innerHTML = '<li class="brick"><span class="bi">!</span><span class="bn"><b>Couldn’t build this one right now</b><span>' + B.esc(e.message) + '</span></span></li>'; }); }
   $('#xPairs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) loadX(+b.dataset.i); });
   $('#bricks').addEventListener('click', function (e) { var b = e.target.closest('.brick'); if (b) b.classList.toggle('open'); });
   when($('#xray'), function () { loadX(0); }, '300px');
 
-  // ---------------------------------------------------------------- 04 a normal signature dies, a ticket waits (live slots)
-  (function () { var from = null, T = $('#tmBh'), bar = $('#tmBh .tm-bar i');
-    B.on('slot', function (s) { if (from == null || s > from + 150 + 8) { from = s; T.classList.remove('dead'); $('#tmBhS').textContent = 'valid'; $('#tmBhFrom').textContent = B.int(from); $('#tmBhTo').textContent = 'slot ' + B.int(from + 150); }
-      var left = Math.max(0, (from + 150 - s) / 150); bar.style.transition = 'transform 2.6s linear'; bar.style.transform = 'scaleX(' + left + ')';
-      if (left <= 0) { T.classList.add('dead'); $('#tmBhS').textContent = 'expired, can never land'; } else $('#tmBhS').textContent = 'valid · ' + Math.ceil(left * 150) + ' blocks left'; });
+  // ---------------------------------------------------------------- 04 the pool reprices every block, a ticket holds its price (live blocks)
+  (function () { var from = null, bar = $('#tmBh .tm-bar i');
+    B.on('block', function (n) { if (from == null) from = n; $('#tmBhFrom').textContent = B.int(from); $('#tmBhTo').textContent = 'block ' + B.int(n); $('#tmBhS').textContent = n > from ? '+' + B.int(n - from) + ' blocks since you looked' : 'moves every block';
+      bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; void bar.offsetWidth; bar.style.transition = 'transform 2.8s linear'; bar.style.transform = 'scaleX(0)'; });
     var slots = $$('#slots .slot'); when($('#slots'), function () { var plan = [2, 1, 2, 0, 0, 0, 0, 0]; slots.forEach(function (s, i) { setTimeout(function () { s.className = 'slot s' + plan[i]; }, 160 * i); });
       if (RM) return; var k = 0; setInterval(function () { if (document.hidden) return; var s = slots[k % 3]; if (s.classList.contains('s2')) { s.className = 'slot s3'; setTimeout(function () { s.className = 'slot s1'; }, 1600); } else if (s.classList.contains('s1')) s.className = 'slot s2'; k++; }, 2200); }, '100px'); })();
 
-  // ---------------------------------------------------------------- 05 lanes + 10 markets (one markets call)
-  function laneHTML(t, kind) { var ch = t.ch24; return '<div class="lt">' + B.icon(t, 30) + '<b>' + B.esc(t.symbol) + '</b>' + (kind === 'stocks' ? '<span>' + B.esc(t.name) + '</span>' : '') + '<i>' + B.price(t.usd) + '</i><em class="' + B.cls(ch) + '">' + (ch == null ? '' : B.pct(ch)) + '</em></div>'; }
-  function lanes(mk) { var data = { memes: mk.memes, stocks: mk.stocks.filter(function (s) { return s.usd; }), cash: [mk.sol].concat(mk.cash) };
-    $$('.lane').forEach(function (l, i) { var k = l.dataset.lane, arr = data[k] || []; if (!arr.length) return; var t = l.querySelector('.lane-t'); var reps = k === 'cash' ? 8 : 2; var html = arr.map(function (x) { return laneHTML(x, k); }).join(''); t.innerHTML = new Array(reps + 1).join(html);
-      if (!G || RM) return; var rev = l.classList.contains('rev'), tw = G.fromTo(t, { xPercent: rev ? -100 / reps : 0 }, { xPercent: rev ? 0 : -100 / reps, duration: k === 'stocks' ? 160 : 70, ease: 'none', repeat: -1 });
-      if (ST) ST.create({ trigger: '#lanes', start: 'top bottom', end: 'bottom top', onUpdate: function (self) { G.to(tw, { timeScale: 1 + Math.min(6, Math.abs(self.getVelocity()) / 300), duration: 0.2, overwrite: true }); G.to(tw, { timeScale: 1, duration: 1.2, delay: 0.25 }); } }); }); }
-  var mkTab = 'memes';
-  function mkRows(mk) { var list = mkTab === 'cash' ? [mk.sol].concat(mk.cash) : (mk[mkTab] || []);
-    if (!list.length) return '<tr><td colspan="6" style="text-align:left;color:var(--dim);padding:22px 16px">Nothing to show right now.</td></tr>';
-    return list.map(function (t) { var ch = t.ch24, give = mkTab === 'cash' ? '' : '?give=' + t.mint; return '<tr><td><div class="tk">' + B.icon(t, 30) + '<div><b>' + B.esc(t.symbol) + '</b><span>' + B.esc(t.name || (t.dex ? t.dex + ' · ' + (t.quote || 'SOL') : '')) + '</span></div></div></td><td>' + B.price(t.usd) + '</td><td class="' + B.cls(ch) + '">' + (ch == null ? '—' : B.pct(ch)) + '</td><td class="hm">' + B.usd(t.liquidity != null ? t.liquidity : t.reserveUsd, true) + '</td><td class="hm">' + (t.holders ? B.int(t.holders) : '—') + '</td><td><a class="go" href="/desk' + (mkTab === 'cash' ? '?get=' + t.mint : give) + '">Trade</a></td></tr>'; }).join(''); }
-  function paintMk() { if (!M.markets) return; $('#mk tbody').innerHTML = mkRows(M.markets); $('#mkAt').textContent = 'Jupiter prices · ' + (Date.now() - M.markets.at < 15000 ? 'just now' : B.ago(M.markets.at)); if (G && !RM) G.fromTo('#mk tbody tr', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.02, ease: 'power2.out' }); }
-  $('#mk tbody').innerHTML = new Array(8).join('<tr class="skel"><td colspan="6"></td></tr>');
-  $('#mkTabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; mkTab = b.dataset.t; $$('#mkTabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); paintMk(); });
-  function loadMarkets() { return B.api('markets', null, 25000).then(function (mk) { var first = !M.markets; M.markets = mk; [mk.sol].concat(mk.cash, mk.memes, mk.stocks, mk.trending || []).forEach(function (t) { if (t && t.usd != null) M.prices[t.mint] = t.usd; }); if (first) lanes(mk); paintMk(); example(); calcPaint(); }).catch(function () { $('#mk tbody').innerHTML = '<tr><td colspan="6" style="text-align:left;color:var(--dim);padding:22px 16px">Prices aren’t loading right now. Refresh in a minute.</td></tr>'; }); }
-  when($('#assets'), loadMarkets, '900px'); setInterval(function () { if (!document.hidden && M.markets) loadMarkets(); }, 90000);
+  // ---------------------------------------------------------------- 05 the universe: rows of real tokens, real logos, live prices
+  function utHTML(t) { var ch = t.ch24; return '<a class="ut" data-a="' + lc(t.addr) + '" href="/desk?give=' + encodeURIComponent(t.addr) + '" title="' + B.esc(t.name || t.sym) + '">' + B.icon(t, 36) + '<div><b>' + B.esc(t.sym) + '</b><em>' + B.price(t.usd) + '</em></div><i class="' + B.cls(ch) + '">' + (ch == null ? '' : B.pct(ch, Math.abs(ch) >= 100 ? 0 : 1)) + '</i></a>'; }
+  function uniBuild(u) { var box = $('#uniRows'); if (!box) return;
+    var seen = {}, keep = function (x) { if (!x || !(x.usd > 0) || seen[lc(x.addr)]) return false; seen[lc(x.addr)] = 1; return true; }, T = u.tokens || [];
+    var memes = T.filter(function (t) { return (t.kind === 'coin' || t.kind === 'major') && keep(t); }), st = T.filter(function (t) { return (t.kind === 'stock' || t.kind === 'etf') && keep(t); }), tg = ((M.markets && M.markets.trending) || []).filter(keep);
+    var half = function (a, k) { var m = Math.ceil(a.length / 2); return k ? a.slice(m) : a.slice(0, m); };
+    var rows = [memes, half(st, 0), tg, half(st, 1)].filter(function (r) { return r.length; });
+    if (!rows.length) { box.innerHTML = ''; return; }
+    box.innerHTML = rows.map(function (r, i) { var one = r.map(utHTML).join(''), reps = Math.max(2, Math.ceil(innerWidth * 2 / Math.max(1, r.length * 180))); return '<div class="uni-row" data-i="' + i + '"><div class="uni-t" data-reps="' + reps + '">' + new Array(reps + 1).join(one) + '</div></div>'; }).join('');
+    var counts = { memes: T.filter(function (t) { return t.kind === 'coin'; }).length, stocks: T.filter(function (t) { return t.kind === 'stock' || t.kind === 'etf'; }).length, trending: tg.length };
+    when($('#uniN'), function () { $$('#uniN [data-n]').forEach(function (el) { B.count(el, counts[el.dataset.n] || 0, B.int, 1.4); }); }, '0px');
+    if (!G || RM) return;
+    var tws = $$('.uni-row', box).map(function (row, i) { var t = row.firstChild, reps = +t.dataset.reps, dir = i % 2 ? 1 : -1, w = t.scrollWidth / reps, dur = Math.max(30, w / (26 + (i % 3) * 8));
+      var tw = G.fromTo(t, { xPercent: dir > 0 ? -100 / reps : 0 }, { xPercent: dir > 0 ? 0 : -100 / reps, duration: dur, ease: 'none', repeat: -1 });
+      row.addEventListener('mouseenter', function () { row.dataset.hold = '1'; G.to(tw, { timeScale: 0, duration: 0.45, overwrite: true }); });
+      row.addEventListener('mouseleave', function () { row.dataset.hold = ''; G.to(tw, { timeScale: 1, duration: 0.6, overwrite: true }); }); tw.row = row; return tw; });
+    G.fromTo($$('.uni-row', box), { opacity: 0, x: function (i) { return i % 2 ? -60 : 60; } }, { opacity: 1, x: 0, duration: 1.2, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 92%', once: true } });
+    if (ST) ST.create({ trigger: box, start: 'top bottom', end: 'bottom top', onToggle: function (self) { tws.forEach(function (tw) { tw.paused(!self.isActive); }); },
+      onUpdate: function (self) { var v = Math.min(5, Math.abs(self.getVelocity()) / 320); if (v < 0.2) return; tws.forEach(function (tw) { if (tw.row.dataset.hold) return; G.to(tw, { timeScale: 1 + v, duration: 0.2, overwrite: true }); G.to(tw, { timeScale: 1, duration: 1.4, delay: 0.25 }); }); } }); }
+  function uniPaint(u) { (u.tokens || []).forEach(function (t) { if (t.usd != null) M.prices[lc(t.addr)] = t.usd;
+      $$('.ut[data-a="' + lc(t.addr) + '"]').forEach(function (a) { a.querySelector('em').textContent = B.price(t.usd); var i = a.querySelector('i'); i.className = B.cls(t.ch24); i.textContent = t.ch24 == null ? '' : B.pct(t.ch24, Math.abs(t.ch24) >= 100 ? 0 : 1); }); }); }
+  var uniBuilt = false;
+  function loadUni(fresh) { var pu = fresh ? B.api('universe', null, 25000).then(function (u) { M.uni = u; return u; }) : uniP; var pm = M.markets ? Promise.resolve(M.markets) : B.api('markets', null, 25000).then(function (mk) { M.markets = mk; return mk; }).catch(function () { return null; });
+    return Promise.all([pu, pm]).then(function (x) { var u = x[0]; if (!u) throw new Error('no list'); (u.tokens || []).forEach(function (t) { if (t.usd != null) M.prices[lc(t.addr)] = t.usd; }); if (!uniBuilt) { uniBuilt = true; uniBuild(u); } else uniPaint(u); if (mkTab === 'traded' || mkQ) paintMk(); return u; })
+      .catch(function () { var box = $('#uniRows'); if (box && !uniBuilt) box.innerHTML = '<p class="note" style="text-align:center;margin:0 auto">Prices aren’t answering right now. They’ll fill in on the next try.</p>'; }); }
+  var uniOnce = function () { if (!uniOnce.d) { uniOnce.d = 1; loadUni(false); } }; when($('#assets'), uniOnce, '900px'); when($('#markets'), uniOnce, '900px'); setInterval(function () { if (!document.hidden && uniBuilt) loadUni(true); }, 120000);
 
-  // ---------------------------------------------------------------- 06 checks tick, three mints read live
+  // ---------------------------------------------------------------- 10 markets: all, memecoins, stocks, trending, cash, plus search
+  var mkTab = 'traded', mkAll = false, mkQ = '', mkHit = null, SHOW = 25;
+  function uniT(f) { return ((M.uni && M.uni.tokens) || []).filter(f); }
+  function mkList() { var mk = M.markets || {};
+    if (mkQ) return mkSearch(mkQ);
+    if (!M.uni && mkTab !== 'trending') return null;
+    if (mkTab === 'traded') return uniT(function (t) { return t.usd != null; }).sort(function (a, b) { return (b.vol24 || 0) - (a.vol24 || 0); });
+    if (mkTab === 'memes') return uniT(function (t) { return t.kind === 'coin'; });
+    if (mkTab === 'stocks') return uniT(function (t) { return t.kind === 'stock' || t.kind === 'etf'; });
+    if (mkTab === 'cash') return uniT(function (t) { return t.kind === 'cash' || lc(t.addr) === 'bnb'; });
+    if (mkTab === 'trending') return M.markets ? (mk.trending || []) : null; return []; }
+  function mkPool() { var pool = [], seen = {}; [uniT(function () { return true; }), (M.markets && M.markets.trending) || [], mkHit ? [mkHit] : []].forEach(function (a) { a.forEach(function (t) { if (t && t.addr && !seen[lc(t.addr)]) { seen[lc(t.addr)] = 1; pool.push(t); } }); }); return pool; }
+  function mkSearch(q) { var l = q.toLowerCase(); return mkPool().filter(function (t) { return lc(t.addr) === l || String(t.sym || '').toLowerCase().indexOf(l) >= 0 || String(t.name || '').toLowerCase().indexOf(l) >= 0 || String(t.ticker || '').toLowerCase() === l; }); }
+  function mkRow(t, i) { var ch = t.ch24, cash = t.kind === 'cash' || lc(t.addr) === 'bnb';
+    return '<tr><td class="num">' + (i + 1) + '</td><td><div class="tk">' + B.icon(t, 30) + '<div><b>' + B.esc(t.sym) + '</b><span>' + B.esc(t.name || (t.dex ? t.dex + ' · ' + (t.quote || 'WBNB') : '')) + '</span></div></div></td><td>' + B.price(t.usd) + '</td><td class="' + B.cls(ch) + '">' + (ch == null ? '—' : B.pct(ch)) + '</td><td class="hm">' + (t.vol24 ? B.usd(t.vol24, true) : '—') + '</td><td class="hm">' + (t.liq ? B.usd(t.liq, true) : '—') + '</td><td class="hm">' + (t.mcap ? B.usd(t.mcap, true) : '—') + '</td><td><a class="go" href="/desk' + (cash ? '?get=' : '?give=') + encodeURIComponent(t.addr) + '">Trade</a></td></tr>'; }
+  var EMPTY = function (msg) { return '<tr><td colspan="8" style="text-align:left;color:var(--dim);padding:22px 16px">' + msg + '</td></tr>'; };
+  var ADDR = /^0x[0-9a-fA-F]{40}$/;
+  function paintMk(animate) { var list = mkList(), body = $('#mk tbody'), more = $('#mkMore');
+    if (list === null) { body.innerHTML = new Array(8).join('<tr class="skel"><td colspan="8"></td></tr>'); more.hidden = true; return; }
+    if (!list.length) { body.innerHTML = EMPTY(mkQ ? (ADDR.test(mkQ) ? 'Looking up that token…' : 'No token matches “' + B.esc(mkQ) + '” in these lists. Paste its address to look it up.') : 'Nothing to show right now.'); more.hidden = true; if (mkQ && ADDR.test(mkQ)) mkLookup(mkQ); return; }
+    var n = mkAll || mkQ ? list.length : Math.min(SHOW, list.length); body.innerHTML = list.slice(0, n).map(mkRow).join('');
+    more.hidden = n >= list.length; more.textContent = 'Show all ' + list.length;
+    var src = mkTab === 'trending' ? M.markets : M.uni; if (src) $('#mkAt').textContent = (mkTab === 'trending' ? 'GeckoTerminal' : 'CoinGecko prices') + ' · ' + (Date.now() - src.at < 20000 ? 'just now' : B.ago(src.at));
+    if (animate && G && !RM) G.fromTo($$('#mk tbody tr').slice(0, 14), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.025, ease: 'power2.out' }); }
+  function mkLookup(a) { B.api('token', { addr: a }, 15000).then(function (t) { if (mkQ !== a) return; mkHit = t; paintMk(true); }).catch(function (e) { if (mkQ !== a) return; $('#mk tbody').innerHTML = EMPTY(B.esc(e.message || 'That isn’t a token on BNB Chain.')); }); }
+  $('#mk tbody').innerHTML = new Array(8).join('<tr class="skel"><td colspan="8"></td></tr>');
+  $('#mkTabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; mkTab = b.dataset.t; mkAll = false; $$('#mkTabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); if (mkQ) { mkQ = ''; $('#mkQ').value = ''; } paintMk(true); });
+  $('#mkMore').addEventListener('click', function () { mkAll = true; paintMk(); });
+  $('#mk tbody').addEventListener('click', function (e) { if (e.target.closest('a')) return; var tr = e.target.closest('tr'), a = tr && tr.querySelector('a.go'); if (a) location.href = a.href; });
+  var qT = null; $('#mkQ').addEventListener('input', function (e) { clearTimeout(qT); var v = e.target.value.trim(); qT = setTimeout(function () { mkQ = v; paintMk(true); }, 160); });
+  function loadMarkets() { return B.api('markets', null, 25000).then(function (mk) { M.markets = mk; [mk.bnb].concat(mk.cash, mk.majors, mk.memes, mk.stocks, mk.trending || []).forEach(function (t) { if (t && t.usd != null) M.prices[lc(t.addr)] = t.usd; }); paintMk(); example(); calcPaint(); })
+    .catch(function () { if (!M.uni) $('#mk tbody').innerHTML = EMPTY('Prices aren’t loading right now. Refresh in a minute.'); }); }
+  var mkOnce = function () { if (!mkOnce.d) { mkOnce.d = 1; loadMarkets(); uniP.then(function () { paintMk(); }); } }; when($('#assets'), mkOnce, '900px'); when($('#markets'), mkOnce, '900px'); when($('#cost'), mkOnce, '900px'); setInterval(function () { if (!document.hidden && M.markets) loadMarkets(); }, 90000);
+
+  // ---------------------------------------------------------------- 06 checks tick, three tokens read live
   when($('#checks'), function () { $$('#checks li').forEach(function (li, i) { setTimeout(function () { li.classList.add('ok'); }, 220 + i * 140); }); }, '-120px');
-  when($('#probe'), function () { $$('#probe .probe-r').forEach(function (r) { B.api('token', { mint: r.dataset.mint }).then(function (t) { var tags = [];
-      tags.push('<span class="t">' + (t.token2022 ? 'Token-2022' : 'Token program') + '</span>'); if (!t.ext || !t.ext.length) tags.push('<span class="t">no extensions</span>');
-      if (!t.mintAuthority && !t.freezeAuthority && (!t.warn || !t.warn.length)) tags.push('<span class="t">no live authorities</span>');
-      (t.warn || []).forEach(function (w) { tags.push('<span class="t w">' + B.esc(w.replace(/^its issuer /, '').replace(/ \(.*\)$/, '').replace(/, which would.*$/, '')) + '</span>'); });
-      (t.notes || []).forEach(function (n) { tags.push('<span class="t">' + B.esc(n.split(';')[0].replace(/^its /, '')) + '</span>'); });
-      tags.push('<span class="t" style="border-color:rgba(61,220,132,.35);color:var(--up)">' + (t.ok ? 'can trade' : 'refused: ' + B.esc(t.block)) + '</span>'); r.querySelector('span.mono').innerHTML = tags.join(''); }).catch(function () { r.querySelector('span.mono').textContent = 'couldn’t read the mint right now'; }); }); }, '200px');
+  when($('#probe'), function () { uniP.then(function () { $$('#probe .probe-r').forEach(function (r) { var t0 = sym(r.dataset.sym), out = r.querySelector('span.mono'); if (!t0) { out.textContent = 'couldn’t read it right now'; return; }
+      B.api('token', { addr: t0.addr }).then(function (t) { var stock = t.kind === 'stock' || t.kind === 'etf', thin = t.liq != null && t.liq < 20000, tags = [];
+        tags.push('<span class="t">BEP-20 · ' + t.dec + ' decimals</span>'); tags.push('<span class="t' + (stock ? ' w' : '') + '">' + (stock ? 'bStock · issuer can pause' : t.kind === 'coin' ? 'memecoin' : 'major') + '</span>');
+        if (t.usd != null) tags.push('<span class="t">' + B.price(t.usd) + '</span>'); if (t.liq) tags.push('<span class="t' + (thin ? ' w' : '') + '">pools ' + B.usd(t.liq, true) + (thin ? ', thin' : '') + '</span>');
+        tags.push('<span class="t" style="border-color:rgba(61,220,132,.35);color:var(--up)">on the desk’s list</span>'); out.innerHTML = tags.join(''); }).catch(function () { out.textContent = 'couldn’t read it right now'; }); }); }); }, '200px');
 
-  // ---------------------------------------------------------------- 08 costs
+  // ---------------------------------------------------------------- 08 costs: gas on BNB Chain vs a live pool quote
   var calc = { coin: 0, usd: 50000 }, cT = null;
-  $('#cCoins').innerHTML = METER.map(function (c, i) { return '<button class="chip' + (i ? '' : ' on') + '" data-i="' + i + '">' + B.icon({ symbol: c[0], mint: c[1] }, 18) + B.esc(c[0]) + '</button>'; }).join('');
+  function costChips() { $('#cCoins').innerHTML = METER.map(function (c, i) { return '<button class="chip' + (i === calc.coin ? ' on' : '') + '" data-i="' + i + '"' + (c[2] || !M.uni ? '' : ' disabled') + '>' + B.icon(c[2] || { sym: c[0] }, 18) + B.esc(c[0]) + '</button>'; }).join(''); }
+  costChips(); uniP.then(costChips);
   var sz = $('#cSize'); function sizeOf(v) { var x = Math.pow(10, 3 + (v / 100) * 3), m = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.round(x / m) * m; } // $1K .. $1M on a log scale, two significant digits
-  function calcPaint() { var s = B.state.stats, sp = price(SOL) || B.state.solUsd; calc.usd = sizeOf(+sz.value); sz.style.setProperty('--p', sz.value + '%'); $('#cSizeV').textContent = B.usd(calc.usd);
-    if (!s || !sp) return; var feeL = 0; if (s.feeBps) feeL = Math.max(s.feeMinSol * 1e9, Math.min(s.feeMaxSol * 1e9, calc.usd * s.feeBps / 1e4 / sp * 1e9));
-    var net = 10000, prio = s.priority ? s.priority.lamports : 0, ata = s.rent ? s.rent.tokenAccount : 0, tot = feeL + net + prio + ata, f = function (l) { return B.sol(l / 1e9, 6) + '<em>' + B.usd(l / 1e9 * sp) + '</em>'; };
-    $('#bFeeRate').textContent = s.feeBps ? '(' + (s.feeBps / 100).toFixed(2) + '%)' : '(off right now)'; $('#bFee').innerHTML = s.feeBps ? f(feeL) : '0 SOL'; $('#bNet').innerHTML = f(net); $('#bPrio').innerHTML = f(prio); $('#bAta').innerHTML = f(ata); $('#bTotal').textContent = B.usd(tot / 1e9 * sp); }
-  function calcPool() { var c = METER[calc.coin]; $('#pNote').textContent = 'Asking Jupiter…'; B.api('poolcheck', { mint: c[1], usd: calc.usd }, 20000).then(function (q) { $('#pImp').textContent = q.impactPct.toFixed(2) + '%'; $('#pLoss').textContent = B.usd(q.lossUsd); $('#pRoute').textContent = (q.route || []).join(' → ') || '—'; $('#pTotal').textContent = B.usd(q.lossUsd); $('#pNote').textContent = 'Selling ' + B.usd(calc.usd) + ' of ' + c[0] + ' via Jupiter’s best route, quoted just now.'; })
+  function calcPaint() { var s = B.state.stats; calc.usd = sizeOf(+sz.value); sz.style.setProperty('--p', sz.value + '%'); $('#cSizeV').textContent = B.usd(calc.usd);
+    if (!s || !s.costs) return; var c = s.costs, f = function (bnb, usd) { return B.bnb(bnb, 7) + '<em>' + (usd != null ? B.usd(usd) : '—') + '</em>'; };
+    $('#bFeeRate').textContent = ''; $('#bFee').innerHTML = 'none'; $('#bNet').innerHTML = 'free'; $('#bPrio').innerHTML = f(c.approve.bnb * 2, c.approve.usd != null ? c.approve.usd * 2 : null); $('#bAta').innerHTML = f(c.fill.bnb, c.fill.usd);
+    var tot = c.fill.usd != null && c.approve.usd != null ? c.fill.usd + 2 * c.approve.usd : null; $('#bTotal').textContent = tot != null ? B.usd(tot) : B.bnb(c.fill.bnb + 2 * c.approve.bnb, 7); }
+  function calcPool() { var c = METER[calc.coin]; if (!c[1]) return; $('#pNote').textContent = 'Asking KyberSwap…'; B.api('poolcheck', { addr: c[1], usd: calc.usd }, 25000).then(function (q) { $('#pImp').textContent = q.impactPct != null ? q.impactPct.toFixed(2) + '%' : '—'; $('#pLoss').textContent = B.usd(q.lossUsd); $('#pRoute').textContent = (q.dexes || []).join(', ') || '—'; $('#pTotal').textContent = B.usd(q.lossUsd); $('#pNote').textContent = 'Selling ' + B.usd(calc.usd) + ' of ' + c[0] + ' via KyberSwap’s best route, quoted just now.'; })
     .catch(function (e) { $('#pImp').textContent = '—'; $('#pLoss').textContent = '—'; $('#pTotal').textContent = '—'; $('#pNote').textContent = e.message; }); }
   sz.addEventListener('input', function () { calcPaint(); clearTimeout(cT); cT = setTimeout(calcPool, 380); });
-  $('#cCoins').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; calc.coin = +b.dataset.i; $$('#cCoins .chip').forEach(function (x) { x.classList.toggle('on', x === b); }); calcPool(); });
-  B.on('stats', calcPaint); when($('#cost'), function () { calcPaint(); calcPool(); }, '300px');
+  $('#cCoins').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b || b.disabled) return; calc.coin = +b.dataset.i; $$('#cCoins .chip').forEach(function (x) { x.classList.toggle('on', x === b); }); calcPool(); });
+  B.on('stats', calcPaint); when($('#cost'), function () { calcPaint(); uniP.then(calcPool); }, '300px');
 
-  // ---------------------------------------------------------------- 09 ledger: settled trades from the chain, big pool sells
-  B.on('stats', function (s) { if (s.tag) { var u = B.solscan(s.tag, 'account'); $('#tagLink').href = u; $('#tagLink').textContent = s.tag; $('#tagLink2').href = u; } });
-  function paintSettled(d) { var L = d.trades || []; if (!L.length) { $('#settledList').innerHTML = '<li class="empty">No block trades yet. The first one appears here the moment it lands, read straight from the tag address.</li>'; return; }
-    $('#settledList').innerHTML = L.slice(0, 30).map(function (t) { var a = t.legs[0], b = t.legs[1]; return '<li>' + B.icon(a, 28) + '<div><b>' + B.amount(a.ui) + ' ' + B.esc(a.symbol) + ' ⇄ ' + B.amount(b.ui) + ' ' + B.esc(b.symbol) + '</b><span class="fm">' + B.short(t.a) + ' · ' + B.short(t.b) + ' · slot ' + B.int(t.slot) + '</span></div><div class="fr">' + B.usd(t.usd, true) + '<a href="' + B.solscan(t.sig) + '" target="_blank" rel="noopener">' + (t.at ? B.ago(t.at * 1000) : 'tx') + ' ↗</a></div></li>'; }).join(''); }
-  function paintDumps(d) { var L = (d.dumps || []).slice(0, 24); if (!L.length) { $('#dumpList').innerHTML = '<li class="empty">No sells over $500 in the trending pools just now.</li>'; return; }
-    $('#dumpList').innerHTML = L.map(function (x) { return '<li>' + B.icon({ symbol: x.name, mint: x.mint }, 28) + '<div><b>' + B.esc(x.name) + ' <span class="down" style="font-weight:500">sold $' + B.int(x.usd) + '</span></b><span class="fm">' + (x.ofPool != null ? (x.ofPool * 100).toFixed(2) + '% of the pool · ' : '') + B.esc(x.dex) + ' · ' + B.short(x.wallet) + '</span></div><div class="fr">' + B.ago(x.at) + (x.tx ? '<a href="' + B.solscan(x.tx) + '" target="_blank" rel="noopener">tx ↗</a>' : '') + '</div></li>'; }).join(''); }
-  when($('#ledger'), function () { B.api('settled', null, 30000).then(paintSettled).catch(function () { $('#settledList').innerHTML = '<li class="empty">The public RPC is busy. The list will fill in on the next try.</li>'; });
+  // ---------------------------------------------------------------- 09 ledger: fills checked from their receipts, big pool sells
+  B.on('stats', function (s) { if (s.router) { var u = B.scan(s.router, 'address'); $('#tagLink').href = u; $('#tagLink').textContent = B.short(s.router, 6); $('#tagLink2').href = u; } });
+  function paintSettled(d) { var L = d.trades || []; if (!L.length) { $('#settledList').innerHTML = '<li class="empty">' + (d.storage === false ? 'The ledger switches on with the desk’s storage. Every fill is still on BscScan under the router.' : 'No block trades yet. The first one appears here as soon as its receipt is checked.') + '</li>'; return; }
+    $('#settledList').innerHTML = L.slice(0, 30).map(function (t) { return '<li>' + B.icon(t.give, 28) + '<div><b>' + B.amount(t.give.amount) + ' ' + B.esc(t.give.sym) + ' ⇄ ' + B.amount(t.get.amount) + ' ' + B.esc(t.get.sym) + '</b><span class="fm">' + B.short(t.maker) + ' · ' + B.short(t.taker) + ' · block ' + B.int(t.block) + '</span></div><div class="fr">' + B.usd(t.usd, true) + '<a href="' + B.scan(t.tx) + '" target="_blank" rel="noopener">' + (t.at ? B.ago(t.at) : 'tx') + ' ↗</a></div></li>'; }).join(''); }
+  function paintDumps(d) { var L = (d.dumps || []).slice(0, 24); if (!L.length) { $('#dumpList').innerHTML = '<li class="empty">No sells over $1,000 in the trending pools just now.</li>'; return; }
+    $('#dumpList').innerHTML = L.map(function (x) { var t = M.prices && sym(x.sym); return '<li>' + B.icon(t || { sym: x.sym }, 28) + '<div><b>' + B.esc(x.sym) + ' <span class="down" style="font-weight:500">sold $' + B.int(x.usd) + '</span></b><span class="fm">' + (x.ofPool != null ? (x.ofPool * 100).toFixed(2) + '% of the pool · ' : '') + B.esc(x.dex) + ' · ' + B.short(x.wallet) + '</span></div><div class="fr">' + B.ago(x.at) + (x.tx ? '<a href="' + B.scan(x.tx) + '" target="_blank" rel="noopener">tx ↗</a>' : '') + '</div></li>'; }).join(''); }
+  when($('#ledger'), function () { B.api('settled', null, 30000).then(paintSettled).catch(function () { $('#settledList').innerHTML = '<li class="empty">BNB Chain is busy. The list will fill in on the next try.</li>'; });
     B.api('dumps', null, 40000).then(paintDumps).catch(function () { $('#dumpList').innerHTML = '<li class="empty">GeckoTerminal isn’t answering right now.</li>'; });
     setInterval(function () { if (!document.hidden) B.api('settled').then(paintSettled).catch(function () {}); }, 30000); }, '400px');
 
@@ -203,6 +260,11 @@
     G.fromTo('.close-mark', { scale: 0.6, rotate: -14, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: 1.2, ease: 'elastic.out(1,.6)', scrollTrigger: { trigger: '.close', start: 'top 70%', once: true } });
     G.fromTo('.h-close > span', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1, stagger: 0.12, ease: 'power4.out', scrollTrigger: { trigger: '.close', start: 'top 70%', once: true } });
     G.to('.hero-in', { yPercent: -18, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    $$('.blk .p, .blk .liveline, .blk .note, .facts li, .steps li h3').forEach(function (el) { G.fromTo(el, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }); });
+    G.fromTo('.uni-n > div', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '#uniN', start: 'top 90%', once: true } });
+    G.fromTo('.tiles .tile', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: '.tiles', start: 'top 90%', once: true } });
     addEventListener('load', function () { ST.refresh(); });
   }
+  B.light('.three .card', 5);
+  B.light('.tile, .swapcard, .meter, .pain, .math, .timer, .rule-g, .probe, .bill-col, .feed, .xr-stat, .calc, .coin, .uni-n > div', 0);
 })();
