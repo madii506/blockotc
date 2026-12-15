@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BLOCK</title>
-<meta name="description" content="The BLOCK desk: build a block trade, send the link, settle both legs in one Solana transaction.">
+<meta name="description" content="The BLOCK desk: build a block trade, send the link, settle both legs in one BNB Chain transaction.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
@@ -12,14 +12,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="BLOCK desk">
 <meta property="og:description" content="Block trades for memecoins and stocks. Settled in one block.">
-<meta property="og:image" content="/assets/img/og.png">
+<meta property="og:image" content="https://blockotc.vercel.app/assets/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="/assets/img/og.png">
+<meta name="twitter:image" content="https://blockotc.vercel.app/assets/img/og.png">
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/block.css?v=1">
-<link rel="stylesheet" href="/assets/css/desk.css?v=1">
-<script src="/assets/js/gate.js?v=1"></script>
+<link rel="stylesheet" href="/assets/css/block.css?v=3">
+<link rel="stylesheet" href="/assets/css/desk.css?v=3">
+<script src="/assets/js/gate.js?v=2"></script>
 </head>
 <body class="deskp">
 <div class="grain" aria-hidden="true"></div>
@@ -27,7 +27,7 @@
   <a class="brand" href="/" aria-label="BLOCK home"><span class="bm-slot" data-mark="nav"></span><b>BLOCK</b></a>
   <nav class="links" aria-label="Pages"><a href="/">Home</a><a href="/#trade">How it works</a><a href="/desk" class="on">Desk</a><a href="/docs">Docs</a></nav>
   <div class="nav-r">
-    <span class="slotchip mono" title="Latest confirmed Solana slot"><i></i>SLOT <b data-live="slot">—</b></span>
+    <span class="slotchip mono" title="Latest BNB Chain block"><i></i>BLOCK <b data-live="block">—</b></span>
     <button class="wbtn" id="wbtn"><span class="wdot"></span><span id="wlabel">Connect wallet</span></button>
     <button class="menu" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
   </div>
@@ -36,7 +36,7 @@
 <div class="wmenu" id="wmenu" hidden>
   <div class="wm-h"><img id="wmIcon" alt="" width="22" height="22"><b class="mono" id="wmAddr">—</b></div>
   <div class="wm-b mono" id="wmBal">—</div>
-  <button data-act="copy">Copy address</button><a id="wmScan" target="_blank" rel="noopener" href="#">View on Solscan ↗</a><button data-act="switch">Switch wallet</button><button data-act="out">Disconnect</button>
+  <button data-act="copy">Copy address</button><a id="wmScan" target="_blank" rel="noopener" href="#">View on BscScan ↗</a><button data-act="switch">Switch wallet</button><button data-act="out">Disconnect</button>
 </div>
 
 <main class="desk">
@@ -47,12 +47,12 @@
       <a href="#mine" data-v="mine"><i class="mono">03</i><span>My tickets</span><b class="cnt mono" id="mineCnt" hidden></b></a>
       <a href="#board" data-v="board"><i class="mono">04</i><span>Board</span></a>
       <a href="#tools" data-v="tools"><i class="mono">05</i><span>Tools</span></a>
-      <a href="#slots" data-v="slots"><i class="mono">06</i><span>Ticket slots</span></a>
+      <a href="#approvals" data-v="approvals"><i class="mono">06</i><span>Approvals</span></a>
     </nav>
     <dl class="d-stat mono">
-      <div><dt>SOL</dt><dd data-live="sol">—</dd></div>
+      <div><dt>BNB</dt><dd data-live="bnb">—</dd></div>
       <div><dt>Desk fee</dt><dd data-live="fee">—</dd></div>
-      <div><dt>Slot rent</dt><dd data-live="rentNonce">—</dd></div>
+      <div><dt>Gas</dt><dd data-live="gwei">—</dd></div>
       <div><dt>Board</dt><dd id="boardState">—</dd></div>
     </dl>
   </aside>
@@ -60,7 +60,7 @@
   <section class="d-main">
     <!-- NEW -->
     <div class="view" id="v-new" data-view="new">
-      <div class="vh"><span class="lbl mono">01 · New ticket</span><h1>Build a block trade.</h1><p>Two legs in one transaction. You sign first, and your signature can’t move anything until theirs joins it.</p></div>
+      <div class="vh"><span class="lbl mono">01 · New ticket</span><h1>Build a block trade.</h1><p>Two legs in one transaction. You sign first, for free, and your signature can’t move anything until they settle it.</p></div>
       <div class="nt">
         <div class="nt-form">
           <div class="legbox lb-a">
@@ -75,10 +75,11 @@
             <div class="lb-f mono" id="valB">&nbsp;</div>
           </div>
           <div class="ratio mono" id="ratio">&nbsp;</div>
-          <label class="field"><span class="lbl mono">Their wallet</span><span class="fi"><input id="cp" placeholder="The wallet you’re trading with" spellcheck="false" autocomplete="off" autocapitalize="off"><button class="mini mono" id="cpPaste" type="button">PASTE</button></span><em class="hint mono" id="cpHint">Only this wallet will be able to settle the ticket.</em></label>
+          <label class="field"><span class="lbl mono">Their wallet</span><span class="fi"><input id="cp" placeholder="The wallet you’re trading with (0x…)" spellcheck="false" autocomplete="off" autocapitalize="off"><button class="mini mono" id="cpPaste" type="button">PASTE</button></span><em class="hint mono" id="cpHint">Only this wallet will be able to settle the ticket.</em></label>
+          <label class="field"><span class="lbl mono">Valid for</span><span class="fi"><select id="ttl" aria-label="Valid for"><option value="3600">1 hour</option><option value="21600">6 hours</option><option value="86400" selected>24 hours</option><option value="259200">3 days</option><option value="604800">7 days</option></select></span></label>
           <label class="field" id="noteF" hidden><span class="lbl mono">Note for them (optional)</span><span class="fi"><input id="note" maxlength="140" placeholder="Shown on the review page"></span></label>
           <button class="btn btn-w btn-lg" id="build" type="button">Connect a wallet</button>
-          <p class="fine">Your wallet will show one transaction that sends your leg and receives theirs. It only lands if they sign it too, and you can cancel it any time before that.</p>
+          <p class="fine">Your wallet signs the ticket: a signature, not a transaction, so it costs nothing. If the router can’t move your leg yet, your wallet asks for one exact approval first. Nothing moves until they settle, and you can cancel any time before that.</p>
         </div>
         <div class="nt-prev">
           <div class="pv-block" id="pvBlock">
@@ -87,13 +88,13 @@
             <div class="pvh pv-b"><span class="lbl mono">You get</span><b id="pvB">—</b><em class="mono" id="pvBv">&nbsp;</em></div>
           </div>
           <ul class="pv-rows mono">
+            <li><span>Your signature</span><b id="pvSign">—</b></li>
+            <li><span>Approve your leg</span><b id="pvApprove">—</b></li>
+            <li><span>Settling</span><b id="pvFill">—</b></li>
+            <li><span>Valid for</span><b id="pvValid">—</b></li>
             <li><span>Desk fee</span><b id="pvFee">—</b></li>
-            <li><span>Network · 2 signatures</span><b id="pvNet">0.00001 SOL</b></li>
-            <li><span>Priority fee</span><b id="pvPrio">—</b></li>
-            <li><span>Their token account, if new</span><b id="pvAta">—</b></li>
-            <li><span>Ticket slot, first time only</span><b id="pvSlot">—</b></li>
           </ul>
-          <div class="pv-pool" id="pvPool"><span class="lbl mono">Versus the pool</span><p id="pvPoolT">Pick what you give to see what the pool would pay for it right now.</p></div>
+          <div class="pv-pool" id="pvPool"><span class="lbl mono">Versus the pool</span><p id="pvPoolT">Pick what you give to see what the pools would pay for it right now.</p></div>
           <div class="pv-warn" id="pvWarn" hidden></div>
         </div>
       </div>
@@ -102,26 +103,26 @@
 
     <!-- TAKE -->
     <div class="view" id="v-take" data-view="take">
-      <div class="vh"><span class="lbl mono">02 · Take a ticket</span><h1>Review, then settle.</h1><p>Paste the link you were sent. Everything on this page is read back from the transaction’s own bytes, not from what anyone typed.</p></div>
+      <div class="vh"><span class="lbl mono">02 · Take a ticket</span><h1>Review, then settle.</h1><p>Paste the link you were sent. Everything on this page is read back from the signed order and from BNB Chain, not from what anyone typed.</p></div>
       <div class="paste"><input id="tkIn" placeholder="Paste a BLOCK link" spellcheck="false" autocomplete="off"><button class="btn btn-w" id="tkGo" type="button">Review</button></div>
       <div class="rv" id="rv" hidden></div>
     </div>
 
     <!-- MINE -->
     <div class="view" id="v-mine" data-view="mine">
-      <div class="vh"><span class="lbl mono">03 · My tickets</span><h1>Every ticket, and where it stands.</h1><p>Tickets made or opened in this browser, plus your inbox when the board is open. Status comes from the chain.</p></div>
+      <div class="vh"><span class="lbl mono">03 · My tickets</span><h1>Every ticket, and where it stands.</h1><p>Tickets made or opened in this browser, plus your inbox when the board is open. Status comes from BNB Chain.</p></div>
       <div class="list" id="mineList"></div>
     </div>
 
     <!-- BOARD -->
     <div class="view" id="v-board" data-view="board">
-      <div class="vh"><span class="lbl mono">04 · Board</span><h1>Public offers.</h1><p>Post what you’d give and what you want. Anyone can start a ticket on it; it settles when you sign. Posting costs nothing: it’s a signed message, not a transaction.</p></div>
+      <div class="vh"><span class="lbl mono">04 · Board</span><h1>Public offers.</h1><p>Post what you’d give and what you want. Anyone can settle it in one transaction until it expires or you cancel it. Posting costs nothing: it’s a signed order, not a transaction.</p></div>
       <div id="boardBody"></div>
     </div>
 
     <!-- TOOLS -->
     <div class="view" id="v-tools" data-view="tools">
-      <div class="vh"><span class="lbl mono">05 · Tools</span><h1>Know your size before you sell.</h1><p>Live reads from Jupiter, GeckoTerminal and the Solana RPC.</p></div>
+      <div class="vh"><span class="lbl mono">05 · Tools</span><h1>Know your size before you sell.</h1><p>Live reads from KyberSwap, GeckoTerminal, CoinGecko and BNB Chain.</p></div>
       <div class="tools">
         <div class="tool" id="tImpact"><span class="lbl mono">Pool check</span><h3>What would the pool pay?</h3>
           <div class="trow"><button class="tok" id="tiTok" data-side="t" type="button"></button><input id="tiUsd" inputmode="decimal" placeholder="Size in $" value="50000"><button class="btn btn-g btn-sm" id="tiGo" type="button">Check</button></div>
@@ -129,18 +130,17 @@
         <div class="tool" id="tBags"><span class="lbl mono">Bag check</span><h3>What would your bags fetch?</h3>
           <div class="trow"><input id="tbAddr" placeholder="Any wallet address" spellcheck="false"><button class="btn btn-g btn-sm" id="tbGo" type="button">Check</button></div>
           <div class="tout" id="tbOut"></div></div>
-        <div class="tool" id="tHold"><span class="lbl mono">Find a buyer</span><h3>Who already holds size?</h3>
-          <div class="trow"><button class="tok" id="thTok" data-side="h" type="button"></button><button class="btn btn-g btn-sm" id="thGo" type="button">Look up</button></div>
-          <div class="tout" id="thOut"></div></div>
+        <div class="tool" id="tCost"><span class="lbl mono">What it costs</span><h3>Every step, priced live</h3>
+          <div class="tout" id="tcOut"></div></div>
         <div class="tool" id="tDump"><span class="lbl mono">Pool sells</span><h3>Big sells into trending pools</h3>
           <div class="tout" id="tdOut"></div></div>
       </div>
     </div>
 
-    <!-- SLOTS -->
-    <div class="view" id="v-slots" data-view="slots">
-      <div class="vh"><span class="lbl mono">06 · Ticket slots</span><h1>Your eight durable nonces.</h1><p>Each slot is a small account derived from your wallet. It holds the nonce that keeps one ticket’s signature valid. Closing a slot returns its rent.</p></div>
-      <div id="slotsBody"></div>
+    <!-- APPROVALS -->
+    <div class="view" id="v-approvals" data-view="approvals">
+      <div class="vh"><span class="lbl mono">06 · Approvals</span><h1>What the router may move.</h1><p>Tickets settle on the 1inch Limit Order Protocol router. It can only move what your wallet approved, and BLOCK only asks for exact amounts. Revoke anything you no longer need.</p></div>
+      <div id="apBody"></div>
     </div>
   </section>
 </main>
@@ -149,8 +149,8 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script src="/assets/vendor/gsap.min.js"></script>
 <script src="/assets/js/config.js?v=1"></script>
-<script src="/assets/js/core.js?v=1"></script>
-<script src="/assets/js/wallet.js?v=1"></script>
-<script src="/assets/js/desk.js?v=1"></script>
+<script src="/assets/js/core.js?v=3"></script>
+<script src="/assets/js/wallet.js?v=3"></script>
+<script src="/assets/js/desk.js?v=3"></script>
 </body>
 </html>

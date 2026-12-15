@@ -1,60 +1,60 @@
 # BLOCK
 
-Block trades for memecoins and stocks on Solana. Two legs, one transaction, both wallets sign. No pool, no slippage, no candle.
+Block trades for memecoins and stocks on BNB Chain. Two legs, one transaction, both wallets sign, settled in one block.
 
 ## What's here
 
 | Path | What it is |
 |---|---|
-| `index.html` | Home: 3D seam hero, live wall, 12 numbered sections (live impact meter, pinned two-leg story, x-ray, durable nonces, assets, safety, compare, costs, ledger, markets, $BLOCK, FAQ) |
-| `desk.html` | The desk: new ticket, take a ticket (deal links), my tickets, board, tools, ticket slots |
+| `index.html` | Home: an intro screen (once per session), 3D seam hero, live wall, 12 numbered sections (impact meter, pinned two-leg story, order x-ray, expiry, assets, safety, compare, costs, ledger, markets, $BLOCK, FAQ) |
+| `desk.html` | The desk: new ticket, take a ticket (deal links), my tickets, board, tools, approvals |
 | `docs.html` | Full documentation and API reference |
 | `404.html` | Not-found page |
 | `api/block.js` | The engine (one Vercel function, Node 22) |
-| `api/block-config.json` | Tag address, fee settings, compute budget, cash, 13 memecoins, 68 xStocks, wall order |
-| `assets/` | CSS, JS, fonts (Geist), vendor libs (three r170, GSAP 3.12.5 + ScrollTrigger, Lenis), bundled logos, favicon set, og image |
-| `dev/` | Local dev server with a fake Solana RPC, fixtures and tests (not needed in production) |
+| `api/_lop.js` | The order logic: 1inch Limit Order Protocol v4 orders, EIP-712 typed data, traits, fill and cancel calldata, error decoding |
+| `api/block-config.json` | Chain, router, WBNB, EIP-712 domain, BLOCK tag, cash, majors, memecoins, 53 bStocks (with CoinGecko ids and logos), wall order |
+| `assets/` | CSS, JS, fonts (Geist), vendor libs (three r170, GSAP 3.12.5 + ScrollTrigger, Lenis), BNB token logos (`assets/logos/bnb/`), favicon set, og image |
+| `dev/` | Local dev server, mocks and tests (not needed in production) |
 
 ## How it works
 
-A ticket is one Solana transaction: advance the starter's durable nonce, a compute budget (200,000 CU at 50,000 micro-lamports), both legs (`TransferChecked` or SOL transfers, creating token accounts if needed), an optional desk fee, a `block:<id>` memo and a 0-SOL transfer to the tag address. The starter signs first; the signed ticket travels inside the deal link (`/desk#take=<base64url>`); the named counterparty reviews it (parsed from its own bytes, signature verified, nonce checked, simulated on mainnet) and signs to settle. Cancel = advance the nonce. Only Solana's own programs are used; there is no BLOCK program and no custody.
+A ticket is one order for the 1inch Limit Order Protocol v4, which runs inside the 1inch Aggregation Router v6 already deployed on BNB Chain (`0x111111125421cA6dc452d289314280a0f8842A65`). BLOCK deploys no contract.
+
+1. The maker builds the order on the desk (`a=prepare`): both legs, the expiry, a random 40-bit nonce, "no partial fills", the counterparty's wallet as the only allowed taker (or nobody for a board offer), and a salt starting with BLOCK's tag `0x424c4f434b`.
+2. If the router can't move the maker's leg yet, the wallet approves exactly that amount (and wraps BNB into WBNB when the maker gives BNB).
+3. The maker signs the order with EIP-712 (`eth_signTypedData_v4`): free, not a transaction. The deal link carries the order and the signature.
+4. The taker opens the link (`a=review`): signature, shape, status from the router's bit invalidator, both balances and approvals, a simulation of the exact fill.
+5. The taker approves its leg if needed and sends `fillOrder` (one transaction). Both legs move, or it reverts. A taker paying BNB sends it as value and needs no approval; a maker asking for BNB receives plain BNB.
+6. The desk records the fill from its receipt (`a=record`: `OrderFilled` with the ticket hash). Cancels are `cancelOrder`, checked through `BitInvalidatorUpdated`.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 
 | Name | Needed | What it does |
 |---|---|---|
-| `RPC_URL` | Strongly recommended | A private Solana RPC (Helius, Triton, QuickNode…). Public RPCs rate-limit simulations, holder lists and transaction history. Falls back to `api.mainnet-beta.solana.com`, then `solana-rpc.publicnode.com`. |
-| `BLOCK_TREASURY` | Optional | The wallet that receives the desk fee. **If unset, the fee is off** and the site says so everywhere. |
-| `BLOCK_FEE_BPS` | Optional | Desk fee in basis points, default 30 (0.30%). Min 0.0005 SOL, max 5 SOL per trade. |
-| `BLOB_READ_WRITE_TOKEN` | Optional | Turns on the public board, inboxes and short links (create a Blob store in Vercel → Storage; Vercel adds this variable). Deal links work without it. |
-| `BLOCK_TAG` | No | Override the tag address (default `Cfnz45hzdyhnSw9zVrAvbBigo4kY1pMLzjcBYrwjsyiK`, a fresh address nobody holds a key for). |
-| `BLOCK_CU_LIMIT`, `BLOCK_CU_PRICE` | No | Compute budget per ticket (defaults 200000 and 50000). |
+| `BLOB_READ_WRITE_TOKEN` | Recommended | Turns on the public board, inboxes and the ledger (create a Blob store in Vercel → Storage; Vercel adds this variable). Deal links work without it. |
+| `RPC_URL` | Optional | A private BNB Chain RPC. Falls back to `bsc-rpc.publicnode.com`, `bsc-dataseed.binance.org` and `bsc-dataseed1.defibit.io` (all checked: batches and revert data work). |
+| `CG_KEY` | Optional | A CoinGecko demo key, sent as `x-cg-demo-api-key`, if the public price endpoint rate-limits the server. |
 
 Set them yourself in the Vercel dashboard; never paste keys into chat.
 
 ## At launch
 
-1. Edit `assets/js/config.js`: `ca` (the $BLOCK mint), `x` (profile URL), `buy`, `chart`. Every link stays hidden until its value is set.
-2. After the first deploy, change the three `og:image` / `twitter:image` tags in `index.html`, `desk.html`, `docs.html` to the absolute URL (e.g. `https://your-domain/assets/img/og.png`) so X shows the card.
-3. Run one small real trade between two of your own wallets (for example 0.01 SOL for 1 USDC) and check it on Solscan: it should show both legs, both signatures, the `block:` memo and the 0-SOL tag transfer. Then cancel a second small ticket to see the nonce advance. The engine is the d3sk engine that ran on mainnet, with BLOCK's changes (compute budget, deal links, new tag and seeds) verified on the local test chain only.
-
-## Deploy (same path as the other sites)
-
-1. Create a GitHub repo (e.g. `madii506/block`) and upload everything except `node_modules/` and `dev/` (dev is harmless if included).
-2. Vercel → Add New → Project → import the repo → Deploy. `vercel.json` sets clean URLs (`/desk`, `/docs`), a 60 s function limit, caching and a strict CSP.
-3. Add the environment variables above, then redeploy.
+1. Edit `assets/js/config.js`: `ca` (the $BLOCK token), `x` (profile URL), `buy`, `chart`. Every link stays hidden until its value is set.
+2. Run one small real trade between two of your own wallets (for example 1 USDT for a little BNB) and check it on BscScan: one `fillOrder` transaction on the router, both legs in it, and the ticket listed on the home ledger.
 
 ## Local development
 
 ```
 npm install
-node dev/server.cjs        # http://localhost:8930 (fake chain + real price snapshot from 13 Dec 2026)
-node dev/unit.cjs          # builder/parser checks: sizes, tamper, foreign program
-node dev/flow.cjs          # API flow: slot, build, sign, review, settle, cancel, bags
+# terminal 1: a local chain with the real LOP v4 code (see /home/claude/block/evm in the build notes)
+node dev/bnb-server.cjs     # http://127.0.0.1:8960 (local chain + mocks of CoinGecko, Dexscreener, KyberSwap, GeckoTerminal)
+node dev/flow-bnb.cjs       # API flow: prepare, approve, sign, save, review, fill, record, board, cancel, guards
+node dev/desk-bnb.cjs       # the desk in a browser with two test wallets (maker and taker)
+node dev/home-bnb.cjs       # every home section on desktop and phone
 ```
-
-`dev/deskqa.cjs` drives the desk in a browser with two test wallets (maker and taker) end to end.
 
 ## Data sources
 
-Jupiter lite API (prices, tokens, quotes), GeckoTerminal (trending pools, trades), Solana RPC (mints, balances, nonces, simulation, history). Everything is cached briefly server-side to stay inside public rate limits.
+CoinGecko (prices and 24h change for the desk's list, one call), Dexscreener (liquidity, images, other tokens, used as a price only above $10K of liquidity), KyberSwap aggregator (pool quotes), GeckoTerminal (trending pools, trades), BNB Chain RPC (balances, approvals, router bits, simulations, receipts). Everything is cached briefly at the edge.
+
+BLOCK is not affiliated with 1inch, BNB Chain, Binance or any token issuer.
